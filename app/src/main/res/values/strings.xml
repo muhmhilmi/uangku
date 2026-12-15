@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Keuangan saya</string>
+    <string name="listener_label">Catat otomatis transaksi (Keuangan saya)</string>
+    <string name="widget_label">Aman belanja hari ini</string>
+    <string name="widget_desc">Jatah aman belanja hari ini, surplus atau defisit minggu dan bulan ini</string>
+</resources>

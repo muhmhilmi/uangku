@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- kartu -->
+    <path android:fillColor="#0FA968" android:pathData="M32,40h44a6,6 0,0 1,6 6v22a6,6 0,0 1,-6 6H32a6,6 0,0 1,-6 -6V46a6,6 0,0 1,6 -6z" />
+    <path android:fillColor="#C6F35E" android:pathData="M64,57a5,5 0,1 0,10 0a5,5 0,1 0,-10 0z" />
+    <path android:fillColor="#0B3B28" android:pathData="M26,48h56v5H26z" />
+    <!-- garis tren naik -->
+    <path android:strokeColor="#C6F35E" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M34,34l10,-8l8,5l14,-11" />
+</vector>

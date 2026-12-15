@@ -38,24 +38,42 @@ object Store {
 
     fun items(ctx: Context): JSONArray = try { JSONArray(read(ctx)) } catch (e: Exception) { JSONArray() }
 
-    fun addInbox(ctx: Context, o: JSONObject) {
-      synchronized(lock) {
-        val arr = try { JSONArray(read(ctx, "inbox.json")) } catch (e: Exception) { JSONArray() }
-        val id = o.optString("id")
-        val amt = o.optDouble("amt")
-        val ts = o.optLong("ts")
-        for (i in 0 until arr.length()) {
-            val x = arr.getJSONObject(i)
-            if (x.optString("id") == id) return@synchronized
-            if (x.optString("pkg") == o.optString("pkg") && x.optDouble("amt") == amt && abs(x.optLong("ts") - ts) < 10 * 60_000) return@synchronized
+    /** Menambah ke kotak masuk. Mengembalikan false bila notifikasi yang sama sudah ada. */
+    fun addInbox(ctx: Context, o: JSONObject): Boolean {
+        synchronized(lock) {
+            val arr = try { JSONArray(read(ctx, "inbox.json")) } catch (e: Exception) { JSONArray() }
+            val id = o.optString("id")
+            val h = o.optInt("h")
+            val ts = o.optLong("ts")
+            for (i in 0 until arr.length()) {
+                val x = arr.getJSONObject(i)
+                if (x.optString("id") == id) return false
+                if (x.optString("pkg") == o.optString("pkg") && x.optInt("h") == h && abs(x.optLong("ts") - ts) < 10 * 60_000) return false
+            }
+            arr.put(o)
+            val out = JSONArray()
+            val start = max(0, arr.length() - 200)
+            for (i in start until arr.length()) out.put(arr.get(i))
+            write(ctx, out.toString(), "inbox.json")
+            return true
         }
-        arr.put(o)
-        // simpan paling banyak 200 entri terbaru
-        val out = JSONArray()
-        val start = max(0, arr.length() - 200)
-        for (i in start until arr.length()) out.put(arr.get(i))
-        write(ctx, out.toString(), "inbox.json")
-      }
+    }
+
+    fun inboxItems(ctx: Context): JSONArray = try { JSONArray(read(ctx, "inbox.json")) } catch (e: Exception) { JSONArray() }
+
+    fun inboxGet(ctx: Context, id: String): JSONObject? {
+        val a = inboxItems(ctx)
+        for (i in 0 until a.length()) { val x = a.optJSONObject(i) ?: continue; if (x.optString("id") == id) return x }
+        return null
+    }
+
+    /** Menambahkan transaksi langsung ke data (dipakai saat aplikasi tertutup). */
+    fun appendTx(ctx: Context, txs: List<JSONObject>) {
+        synchronized(lock) {
+            val arr = items(ctx)
+            for (t in txs) arr.put(t)
+            write(ctx, arr.toString())
+        }
     }
 
     fun clearInbox(ctx: Context, ids: Set<String>) {
@@ -91,7 +109,7 @@ object Rp {
  * supaya angka di widget, notifikasi, dan aplikasi selalu cocok.
  */
 object Safe {
-    private val FIX = setOf("Rumah & sewa", "Cicilan", "Tagihan & utilitas")
+    val FIX = setOf("Rumah & sewa", "Cicilan", "Tagihan & utilitas")
 
     data class Result(
         val hasIncome: Boolean,
@@ -104,7 +122,7 @@ object Safe {
         val billsDue: List<Pair<String, Double>>,
     )
 
-    private fun JSONObject.num(k: String): Double {
+    fun JSONObject.num(k: String): Double {
         val v = opt(k) ?: return 0.0
         return when (v) {
             is Number -> v.toDouble()

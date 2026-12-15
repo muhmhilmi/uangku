@@ -14,7 +14,9 @@ Aplikasi ini tidak punya izin internet, jadi data keuangan tidak bisa keluar dar
   - prakiraan pengeluaran akhir bulan
   - deteksi transaksi tak biasa dan langganan berulang
   - proyeksi saldo 30 hari dan prediksi kapan target tercapai
-- **Pengingat**: pagi (jatah + tagihan jatuh tempo) dan malam (ringkasan + ajakan mencatat).
+- **Berjalan di latar belakang, hemat baterai**: tanpa layanan yang jalan terus. Saat ada notifikasi transaksi, aplikasi mencatat otomatis atau mengirim notifikasi Simpan/Abaikan, lalu memberi peringatan bila jatah harian atau anggaran terlewati.
+- **Pengingat tepat waktu** (alarm sistem, dijadwalkan ulang setelah HP restart): pagi (jatah + tagihan jatuh tempo) dan malam (ringkasan + transaksi yang menunggu konfirmasi).
+- **Tema** Ikuti HP / Terang / Gelap, tampilan penuh layar (edge-to-edge), geser ke bawah untuk menutup, urungkan hapus, getaran halus, nominal cepat, dan daftar transaksi yang sering dicatat.
 - **Anggaran, target** (memperhitungkan kenaikan harga), **utang/piutang, tagihan rutin, investasi**, kuis profil risiko.
 - **Kalkulator zakat**, **tantangan hemat** (streak, 52 minggu), **patungan/split bill**.
 - **Kalender pengeluaran** dan **laporan bulanan PDF**.
@@ -33,7 +35,8 @@ Setiap kali kode diubah dan diunggah lagi, APK baru akan muncul di Releases. Pas
 ## Setelah dipasang
 
 - **Pengaturan → Izinkan akses notifikasi** untuk mengaktifkan catat otomatis.
-- **Pengaturan → Simpan jadwal** untuk pengingat. Izinkan notifikasi bila diminta.
+- Ikuti daftar **Siapkan aplikasi** di Beranda: izinkan notifikasi dan **tanpa pembatasan baterai**.
+- Khusus Samsung: Setelan → Baterai → Batas penggunaan latar belakang → **Aplikasi yang tidak pernah tidur** → tambahkan Keuangan saya.
 - **Widget**: tekan lama layar utama → Widget → Keuangan saya.
 - **Pindah dari versi web**: di versi web, buka Data → Unduh cadangan (JSON). Lalu di aplikasi, buka Pengaturan → Pulihkan dari cadangan.
 - Buat cadangan rutin, karena data ikut terhapus bila aplikasi di-uninstall.

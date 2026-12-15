@@ -9,9 +9,10 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * Membaca notifikasi bank / e-wallet / SMS bank yang berisi nominal transaksi,
- * lalu menaruhnya di "kotak masuk" untuk dikonfirmasi di aplikasi.
- * Semua diproses di HP; aplikasi tidak punya izin internet.
+ * Membaca notifikasi bank / e-wallet / SMS bank yang berisi nominal transaksi.
+ * Berjalan hanya saat ada notifikasi baru (dikelola sistem Android), jadi ringan.
+ * - Aplikasi sedang dibuka: diteruskan ke tampilan.
+ * - Aplikasi tertutup: dicatat langsung (mode otomatis) atau dikirim notifikasi Simpan/Abaikan.
  */
 class NotifListener : NotificationListenerService() {
 
@@ -44,9 +45,18 @@ class NotifListener : NotificationListenerService() {
                 .put("text", text.take(400))
                 .put("amt", amt)
                 .put("dir", Parse.dir(all))
+                .put("h", all.hashCode())
                 .put("ts", ts)
                 .put("date", date)
-            Store.addInbox(this, o)
+            if (!Store.addInbox(this, o)) return
+
+            if (MainActivity.isActive) { MainActivity.refresh(); return }
+
+            val items = Store.items(this)
+            val tx = Smart.convert(o, items) ?: return
+            if (Smart.isDup(tx, items)) { Store.clearInbox(this, setOf(o.optString("id"))); return }
+            if (Smart.autoSave(items) && tx.optString("w").isNotEmpty()) Reminders.saveFromInbox(this, o, tx)
+            else Reminders.confirm(this, o, tx, items)
         } catch (_: Exception) {
             // jangan pernah membuat layanan berhenti karena satu notifikasi aneh
         }

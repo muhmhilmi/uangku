@@ -30,6 +30,9 @@ object Reminders {
     const val CH_REM = "pengingat"
     const val CH_TX = "transaksi"
     const val CH_ALERT = "peringatan"
+    const val CH_AGENDA = "agenda"
+    const val ACT_DONE = "id.keuangansaya.DONE"
+    const val ACT_SNOOZE = "id.keuangansaya.SNOOZE"
     const val ACT_ALARM = "id.keuangansaya.ALARM"
     const val ACT_SAVE = "id.keuangansaya.SAVE"
     const val ACT_SKIP = "id.keuangansaya.SKIP"
@@ -45,6 +48,8 @@ object Reminders {
             .put("eTime", p.getString("eTime", "20:00"))
             .put("txNotif", p.getBoolean("txNotif", true))
             .put("alerts", p.getBoolean("alerts", true))
+            .put("agendaOn", p.getBoolean("agendaOn", true))
+            .put("calOn", p.getBoolean("calOn", true))
             .put("lock", p.getBoolean("lock", false))
             .put("muted", JSONArray((p.getStringSet("muted", emptySet()) ?: emptySet()).toList()))
             .toString()
@@ -53,7 +58,7 @@ object Reminders {
     fun setJson(ctx: Context, json: String) {
         val o = try { JSONObject(json) } catch (e: Exception) { return }
         val ed = prefs(ctx).edit()
-        for (k in listOf("morning", "evening", "txNotif", "alerts")) if (o.has(k)) ed.putBoolean(k, o.optBoolean(k, true))
+        for (k in listOf("morning", "evening", "txNotif", "alerts", "agendaOn", "calOn")) if (o.has(k)) ed.putBoolean(k, o.optBoolean(k, true))
         if (o.has("lock")) ed.putBoolean("lock", o.optBoolean("lock", false))
         if (o.has("mTime")) ed.putString("mTime", o.optString("mTime", "07:00"))
         if (o.has("eTime")) ed.putString("eTime", o.optString("eTime", "20:00"))
@@ -72,6 +77,7 @@ object Reminders {
         alarm(ctx, "pagi", 101, p.getBoolean("morning", true), p.getString("mTime", "07:00") ?: "07:00")
         alarm(ctx, "malam", 102, p.getBoolean("evening", true), p.getString("eTime", "20:00") ?: "20:00")
         alarm(ctx, "tengah", 103, true, "00:01")
+        Agenda.schedule(ctx)
     }
 
     private fun alarm(ctx: Context, kind: String, code: Int, on: Boolean, time: String) {
@@ -101,6 +107,8 @@ object Reminders {
             NotificationChannel(CH_REM, "Pengingat harian", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "Aman belanja hari ini, tagihan, dan ringkasan malam" })
         if (nm.getNotificationChannel(CH_TX) == null) nm.createNotificationChannel(
             NotificationChannel(CH_TX, "Transaksi otomatis", NotificationManager.IMPORTANCE_LOW).apply { description = "Transaksi yang tercatat atau terdeteksi dari notifikasi bank dan e-wallet" })
+        if (nm.getNotificationChannel(CH_AGENDA) == null) nm.createNotificationChannel(
+            NotificationChannel(CH_AGENDA, "Pengingat acara & tugas", NotificationManager.IMPORTANCE_HIGH).apply { description = "Muncul sebelum acara dimulai dan saat tenggat tugas" })
         if (nm.getNotificationChannel(CH_ALERT) == null) nm.createNotificationChannel(
             NotificationChannel(CH_ALERT, "Peringatan jatah & anggaran", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "Saat jatah harian terlewati atau anggaran hampir habis" })
     }
@@ -128,30 +136,100 @@ object Reminders {
         try { NotificationManagerCompat.from(ctx).notify(id, b.build()) } catch (_: SecurityException) {}
     }
 
+    private fun moneyLine(s: Safe.Result): String = if (!s.hasIncome) "" else
+        (if (s.safeToday >= 0) "Aman belanja ${Rp.full(s.safeToday)}" else "Jatah terlewati ${Rp.full(-s.safeToday)}") +
+            (if (s.plannedToday > 0) " (termasuk rencana ${Rp.short(s.plannedToday)})" else "")
+
+    private fun count(ev: Int, tk: Int): String = listOfNotNull(if (ev > 0) "$ev acara" else null, if (tk > 0) "$tk tugas" else null).joinToString(", ")
+
     fun morning(ctx: Context) {
-        val s = Safe.compute(Store.items(ctx))
-        val bills = if (s.billsDue.isEmpty()) "" else "\nTagihan: " + s.billsDue.joinToString(", ") { it.first + " " + Rp.short(it.second) }
-        if (!s.hasIncome) {
-            notify(ctx, 1, CH_REM, "Selamat pagi", "Isi pemasukan bulanan agar jatah aman belanja harian bisa dihitung.$bills")
+        val items = Store.items(ctx)
+        val s = Safe.compute(items)
+        val td = LocalDate.now()
+        val ev = Agenda.eventsOn(ctx, items, td)
+        val tk = Agenda.tasksDue(items, td)
+        val od = Agenda.overdue(items, td)
+        val bills = s.billsDue.filter { it.first.endsWith("(hari ini)") }
+        val billLine = if (bills.isEmpty()) "" else "Tagihan: " + bills.joinToString(", ") { it.first.removeSuffix(" (hari ini)") + " " + Rp.short(it.second) }
+        if (ev.isEmpty() && tk.isEmpty() && od == 0) {
+            if (!s.hasIncome) {
+                notify(ctx, 1, CH_REM, "Selamat pagi", listOf("Jadwalmu hari ini kosong.", billLine).filter { it.isNotBlank() }.joinToString("\n"))
+                return
+            }
+            val title = if (s.safeToday >= 0) "Aman belanja hari ini ${Rp.full(s.safeToday)}" else "Jatah bulan ini sudah terlewati ${Rp.full(-s.safeToday)}"
+            notify(ctx, 1, CH_REM, title, listOf("Jadwalmu hari ini kosong.", Safe.surplus("Minggu ini", s.wkDiff) + " · " + Safe.surplus("bulan ini", s.mDiff), billLine).filter { it.isNotBlank() }.joinToString("\n"))
             return
         }
-        val title = if (s.safeToday >= 0) "Aman belanja hari ini ${Rp.full(s.safeToday)}" else "Jatah bulan ini sudah terlewati ${Rp.full(-s.safeToday)}"
-        notify(ctx, 1, CH_REM, title, Safe.surplus("Minggu ini", s.wkDiff) + " · " + Safe.surplus("bulan ini", s.mDiff) + bills)
+        val title = "Hari ini: " + (count(ev.size, tk.size).ifBlank { "$od tugas terlambat" })
+        val lines = ArrayList<String>()
+        ev.take(4).forEach { lines.add(Agenda.line(it)) }
+        if (ev.size > 4) lines.add("+${ev.size - 4} acara lainnya")
+        if (tk.isNotEmpty()) lines.add("Tugas: " + tk.take(3).joinToString(", ") { it.optString("title") } + (if (tk.size > 3) " +${tk.size - 3}" else ""))
+        if (od > 0 && tk.isNotEmpty() || od > 0 && ev.isNotEmpty()) lines.add("$od tugas terlambat")
+        moneyLine(s).takeIf { it.isNotBlank() }?.let { lines.add(it) }
+        if (billLine.isNotBlank()) lines.add(billLine)
+        notify(ctx, 1, CH_REM, title, lines.joinToString("\n"))
     }
 
     fun evening(ctx: Context) {
-        val s = Safe.compute(Store.items(ctx))
+        val items = Store.items(ctx)
+        val s = Safe.compute(items)
+        val tm = LocalDate.now().plusDays(1)
+        val ev = Agenda.eventsOn(ctx, items, tm)
+        val tk = Agenda.tasksDue(items, tm)
+        val bills = s.billsDue.filter { it.first.endsWith("(besok)") }
+        val cost = Agenda.plannedCost(items, tm)
         val pending = Store.inboxItems(ctx).length()
-        val wait = if (pending > 0) "\n$pending transaksi dari notifikasi menunggu konfirmasi." else ""
-        if (!s.anyToday && pending == 0) {
-            notify(ctx, 2, CH_REM, "Sudah catat hari ini?", "Belum ada transaksi tercatat hari ini. Ketik cepat saja, misalnya \"makan siang 35rb\".")
+        val wait = if (pending > 0) "$pending transaksi dari notifikasi menunggu konfirmasi." else ""
+        val todayLine = if (s.hasIncome) {
+            val sisa = s.jatah - s.today
+            "Hari ini terpakai ${Rp.short(s.today)} dari jatah ${Rp.short(maxOf(0.0, s.jatah))}" + (if (sisa >= 0) ", sisa ${Rp.short(sisa)}." else ", lewat ${Rp.short(-sisa)}.")
+        } else ""
+        if (ev.isEmpty() && tk.isEmpty() && bills.isEmpty()) {
+            if (!s.anyToday && pending == 0) {
+                notify(ctx, 2, CH_REM, "Sudah catat hari ini?", "Belum ada transaksi tercatat hari ini. Ketik cepat saja, misalnya \"makan siang 35rb\". Jadwal besok kosong.")
+                return
+            }
+            notify(ctx, 2, CH_REM, "Besok jadwalmu kosong", listOf(todayLine, wait).filter { it.isNotBlank() }.joinToString("\n").ifBlank { "Selamat beristirahat." })
             return
         }
-        if (!s.hasIncome) { if (pending > 0) notify(ctx, 2, CH_REM, "Ringkasan hari ini", wait.trim()); return }
-        val sisa = s.jatah - s.today
-        val text = "Terpakai ${Rp.full(s.today)} dari jatah ${Rp.full(maxOf(0.0, s.jatah))}. " +
-            (if (sisa >= 0) "Sisa ${Rp.full(sisa)} menambah jatah besok." else "Lewat ${Rp.full(-sisa)}, jatah besok jadi lebih kecil.") + wait
-        notify(ctx, 2, CH_REM, "Ringkasan hari ini", text)
+        val first = ev.firstOrNull { it.time != null }?.time
+        val title = "Besok kamu: " + (count(ev.size, tk.size).ifBlank { "${bills.size} tagihan" }) + (first?.let { ", mulai ${Agenda.fmtT(it)}" } ?: "")
+        val lines = ArrayList<String>()
+        ev.take(5).forEach { lines.add(Agenda.line(it)) }
+        if (ev.size > 5) lines.add("+${ev.size - 5} acara lainnya")
+        if (tk.isNotEmpty()) lines.add("Tenggat: " + tk.take(3).joinToString(", ") { it.optString("title") })
+        if (bills.isNotEmpty()) lines.add("Tagihan: " + bills.joinToString(", ") { it.first.removeSuffix(" (besok)") + " " + Rp.short(it.second) })
+        if (cost > 0) lines.add("Rencana biaya ${Rp.full(cost)}")
+        if (todayLine.isNotBlank()) lines.add(todayLine)
+        if (wait.isNotBlank()) lines.add(wait)
+        notify(ctx, 2, CH_REM, title, lines.joinToString("\n"))
+    }
+
+    /** Pengingat acara / tugas dengan tombol Selesai (tugas) dan Tunda. */
+    fun agendaNotify(ctx: Context, nid: Int, title: String, text: String, taskId: String?) {
+        val f = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        val acts = ArrayList<NotificationCompat.Action>()
+        if (taskId != null) acts.add(NotificationCompat.Action(0, "Selesai", PendingIntent.getBroadcast(
+            ctx, nid, Intent(ctx, ActionReceiver::class.java).setAction(ACT_DONE).putExtra("tid", taskId).putExtra("nid", nid), f)))
+        acts.add(NotificationCompat.Action(0, "Tunda 10 mnt", PendingIntent.getBroadcast(
+            ctx, nid + 1, Intent(ctx, ActionReceiver::class.java).setAction(ACT_SNOOZE).putExtra("nid", nid)
+                .putExtra("title", title).putExtra("text", text).putExtra("tid", taskId), f)))
+        notify(ctx, nid, CH_AGENDA, title, text, *acts.toTypedArray())
+    }
+
+    fun snooze(ctx: Context, nid: Int, title: String, text: String, tid: String?) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
+        val pi = PendingIntent.getBroadcast(
+            ctx, nid, Intent(ctx, AlarmReceiver::class.java).setAction(ACT_ALARM).putExtra("kind", "snooze")
+                .putExtra("nid", nid).putExtra("title", title).putExtra("text", text).putExtra("tid", tid),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val at = System.currentTimeMillis() + 10 * 60_000
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        } catch (e: SecurityException) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
     }
 
     private fun sign(tx: JSONObject) = when (tx.optString("type")) { "in" -> "+"; "tr" -> ""; else -> "−" }
@@ -240,6 +318,11 @@ class AlarmReceiver : BroadcastReceiver() {
         when (intent.getStringExtra("kind")) {
             "pagi" -> Reminders.morning(ctx)
             "malam" -> Reminders.evening(ctx)
+            "agenda" -> Agenda.fire(ctx)
+            "snooze" -> Reminders.agendaNotify(
+                ctx, intent.getIntExtra("nid", 0), intent.getStringExtra("title") ?: "Pengingat",
+                (intent.getStringExtra("text") ?: "") + " (ditunda)", intent.getStringExtra("tid"),
+            )
         }
         SafeWidget.updateAll(ctx)
         Reminders.schedule(ctx) // jadwalkan hari berikutnya
@@ -248,6 +331,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
+        Agenda.fire(ctx) // kirim pengingat yang terlewat saat HP mati (maks. 30 menit)
         Reminders.schedule(ctx)
         SafeWidget.updateAll(ctx)
     }
@@ -255,8 +339,24 @@ class BootReceiver : BroadcastReceiver() {
 
 class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
+        val nid = intent.getIntExtra("nid", 0)
+        when (intent.action) {
+            Reminders.ACT_DONE -> {
+                NotificationManagerCompat.from(ctx).cancel(nid)
+                intent.getStringExtra("tid")?.let { Agenda.markDone(ctx, it) }
+                Agenda.schedule(ctx)
+                SafeWidget.updateAll(ctx)
+                MainActivity.refresh()
+                return
+            }
+            Reminders.ACT_SNOOZE -> {
+                NotificationManagerCompat.from(ctx).cancel(nid)
+                Reminders.snooze(ctx, nid, intent.getStringExtra("title") ?: "Pengingat", intent.getStringExtra("text") ?: "", intent.getStringExtra("tid"))
+                return
+            }
+        }
         val id = intent.getStringExtra("id") ?: return
-        NotificationManagerCompat.from(ctx).cancel(intent.getIntExtra("nid", 0))
+        NotificationManagerCompat.from(ctx).cancel(nid)
         when (intent.action) {
             Reminders.ACT_SAVE -> {
                 val x = Store.inboxGet(ctx, id) ?: return

@@ -88,6 +88,10 @@ class MainActivity : AppCompatActivity() {
     private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         js("window.onNotifPerm&&onNotifPerm($granted)")
     }
+    private val calPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) { Agenda.schedule(this); SafeWidget.updateAll(this) }
+        js("window.onCalPerm&&onCalPerm($granted)")
+    }
 
     // ---------- tema ----------
     private fun sysDark() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -229,7 +233,7 @@ class MainActivity : AppCompatActivity() {
         })
         prompt.authenticate(
             BiometricPrompt.PromptInfo.Builder()
-                .setTitle("Buka Keuangan saya")
+                .setTitle("Buka Hidupku")
                 .setSubtitle("Gunakan sidik jari, wajah, atau PIN HP")
                 .setAllowedAuthenticators(auth)
                 .build()
@@ -292,7 +296,14 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun save(json: String) {
             Store.write(ctx, json)
             SafeWidget.updateAll(ctx)
+            Agenda.schedule(ctx)
         }
+        @JavascriptInterface fun calPermission(): Boolean = Cal.granted(ctx)
+        @JavascriptInterface fun requestCalendar() = runOnUiThread {
+            if (Cal.granted(ctx)) js("window.onCalPerm&&onCalPerm(true)") else calPerm.launch(Manifest.permission.READ_CALENDAR)
+        }
+        @JavascriptInterface fun calEvents(from: String, to: String): String = Cal.json(ctx, from, to)
+        @JavascriptInterface fun openCalEvent(eid: String) = runOnUiThread { Cal.open(ctx, eid) }
 
         /** Kotak masuk notifikasi, lengkap dengan usulan transaksinya (dihitung di Kotlin). */
         @JavascriptInterface fun inbox(): String {

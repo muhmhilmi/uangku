@@ -67,6 +67,15 @@ object Store {
         return null
     }
 
+    /** Ubah data di tempat (baca, ubah, tulis) secara aman. */
+    fun update(ctx: Context, fn: (JSONArray) -> Unit) {
+        synchronized(lock) {
+            val arr = items(ctx)
+            fn(arr)
+            write(ctx, arr.toString())
+        }
+    }
+
     /** Menambahkan transaksi langsung ke data (dipakai saat aplikasi tertutup). */
     fun appendTx(ctx: Context, txs: List<JSONObject>) {
         synchronized(lock) {
@@ -120,6 +129,8 @@ object Safe {
         val mDiff: Double,
         val anyToday: Boolean,
         val billsDue: List<Pair<String, Double>>,
+        val plannedToday: Double = 0.0,
+        val plannedLater: Double = 0.0,
     )
 
     fun JSONObject.num(k: String): Double {
@@ -197,8 +208,12 @@ object Safe {
             if (date.startsWith(k)) { if (date < td) before += a else if (date == td) tod += a }
             if (date >= ws && date <= td) wk += a
         }
+        // Biaya acara yang direncanakan: disisihkan dari jatah hari lain, ditambahkan ke jatah hari acaranya.
+        val pT = Agenda.plannedCost(arr, now)
+        var pF = 0.0
+        for (i in d + 1..dim) pF += Agenda.plannedCost(arr, ym.atDay(i))
         val left = dim - d + 1
-        val jatah = (v - before) / left
+        val jatah = (v - before - pT - pF) / left + pT
         val daily = v / dim
 
         val due = ArrayList<Pair<String, Double>>()
@@ -210,7 +225,7 @@ object Safe {
             val day = minOf(maxOf(r.num("day").toInt(), 1), dim)
             if (day - d in 0..1) due.add((r.optString("name") + if (day == d) " (hari ini)" else " (besok)") to r.num("amt"))
         }
-        return Result(inc > 0, jatah - tod, jatah, tod, daily * (dow + 1) - wk, daily * d - (before + tod), anyToday, due)
+        return Result(inc > 0, jatah - tod, jatah, tod, daily * (dow + 1) - wk, daily * d - (before + tod), anyToday, due, pT, pF)
     }
 
     fun surplus(label: String, x: Double) = "$label " + (if (x < 0) "defisit " else "surplus ") + Rp.short(abs(x))

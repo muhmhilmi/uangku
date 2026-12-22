@@ -27,18 +27,18 @@ jobs:
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk KeuanganSaya-v1.0.${{ github.run_number }}.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Hidupku-v1.0.${{ github.run_number }}.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: KeuanganSaya-APK
-          path: KeuanganSaya-v1.0.${{ github.run_number }}.apk
+          name: Hidupku-APK
+          path: Hidupku-v1.0.${{ github.run_number }}.apk
 
       - name: Publish release (download link for your phone)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: Keuangan saya v1.0.${{ github.run_number }}
+          name: Hidupku v1.0.${{ github.run_number }}
           body: Unduh file .apk di bawah ini dari HP Android, lalu pasang.
-          files: KeuanganSaya-v1.0.${{ github.run_number }}.apk
+          files: Hidupku-v1.0.${{ github.run_number }}.apk
           make_latest: true

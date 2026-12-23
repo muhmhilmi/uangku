@@ -49,6 +49,7 @@ object Agenda {
             "weekdays" -> d.dayOfWeek.value in 1..5
             "weekly" -> d.dayOfWeek == start.dayOfWeek
             "monthly" -> d.dayOfMonth == minOf(start.dayOfMonth, YearMonth.from(d).lengthOfMonth())
+            "yearly" -> d.monthValue == start.monthValue && d.dayOfMonth == minOf(start.dayOfMonth, YearMonth.from(d).lengthOfMonth())
             else -> d == start
         }
     }
@@ -168,6 +169,39 @@ object Agenda {
         for (r in due) Reminders.agendaNotify(ctx, r.key.hashCode(), r.title, r.text, r.taskId)
         p.edit().putLong("agLast", maxOf(now, due.maxOfOrNull { it.at } ?: now)).apply()
         schedule(ctx)
+    }
+
+    /** Geser tugas ke besok (dihitung sebagai "ditunda" untuk refleksi). */
+    fun postpone(ctx: Context, id: String) {
+        val tm = LocalDate.now().plusDays(1).toString()
+        Store.update(ctx) { arr ->
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                if (o.optString("k") == "td" && o.optString("id") == id) o.put("due", tm).put("pp", o.optInt("pp") + 1).put("ts", System.currentTimeMillis())
+            }
+        }
+    }
+
+    /** Skor prioritas sederhana (versi ringkas dari prioScore() di index.html). */
+    fun score(t: JSONObject, today: LocalDate): Double {
+        val due = parseDate(t.optString("due"))
+        val urg = if (due == null) 0.3 else {
+            val d = java.time.temporal.ChronoUnit.DAYS.between(today, due)
+            when { d < 0 -> 3.0 + minOf(3.0, -d * 0.5); d == 0L -> 2.5; d == 1L -> 1.8; d <= 3 -> 1.2; d <= 7 -> 0.7; else -> 0.35 }
+        }
+        val p = when (t.optInt("prio", 2)) { 3 -> 1.6; 1 -> 0.6; else -> 1.0 }
+        return urg * p * (if (t.optString("pj").isNotEmpty()) 1.2 else 1.0) * (1 + minOf(0.5, t.optInt("pp") * 0.1))
+    }
+
+    fun focus(items: JSONArray, today: LocalDate): List<JSONObject> {
+        val out = ArrayList<Pair<Double, JSONObject>>()
+        for (i in 0 until items.length()) {
+            val t = items.optJSONObject(i) ?: continue
+            if (t.optString("k") != "td" || t.optBoolean("done")) continue
+            val s = score(t, today)
+            if (s >= 1.2) out.add(s to t)
+        }
+        return out.sortedByDescending { it.first }.map { it.second }
     }
 
     /** Tandai tugas selesai (tugas berulang: maju ke tenggat berikutnya). */

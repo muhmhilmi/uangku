@@ -36,6 +36,7 @@ object Reminders {
     const val ACT_ALARM = "id.keuangansaya.ALARM"
     const val ACT_SAVE = "id.keuangansaya.SAVE"
     const val ACT_SKIP = "id.keuangansaya.SKIP"
+    const val ACT_TMRW = "id.keuangansaya.TMRW"
 
     fun prefs(ctx: Context): SharedPreferences = ctx.getSharedPreferences("prefs", Context.MODE_PRIVATE)
 
@@ -124,12 +125,14 @@ object Reminders {
     private fun canNotify(ctx: Context) = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    private fun openApp(ctx: Context, code: Int): PendingIntent = PendingIntent.getActivity(
-        ctx, code, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    private fun openApp(ctx: Context, code: Int, route: String = ""): PendingIntent = PendingIntent.getActivity(
+        ctx, code, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).apply { if (route.isNotEmpty()) putExtra("route", route) },
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun notify(ctx: Context, id: Int, ch: String, title: String, text: String, vararg actions: NotificationCompat.Action) {
+    private fun notify(ctx: Context, id: Int, ch: String, title: String, text: String, vararg actions: NotificationCompat.Action) = notifyR(ctx, id, ch, title, text, "", *actions)
+
+    private fun notifyR(ctx: Context, id: Int, ch: String, title: String, text: String, route: String, vararg actions: NotificationCompat.Action) {
         if (!canNotify(ctx)) return
         channels(ctx)
         val b = NotificationCompat.Builder(ctx, ch)
@@ -137,7 +140,7 @@ object Reminders {
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(openApp(ctx, id))
+            .setContentIntent(openApp(ctx, id, route))
             .setAutoCancel(true)
             .setColor(0xFF0FA968.toInt())
         for (a in actions) b.addAction(a)
@@ -162,13 +165,16 @@ object Reminders {
         val chatLine = Chats.briefLine(ctx, items)
         val capN = (0 until items.length()).count { items.optJSONObject(it)?.let { o -> o.optString("k") == "cap" && o.optString("status", "new") == "new" } == true }
         val capLine = if (capN > 0) "$capN tangkapan menunggu diproses" else ""
+        val fc = Agenda.focus(items, td).filter { it.optString("due") != td.toString() }.take(2)
+        val focusLine = if (fc.isEmpty()) "" else "Fokus: " + fc.joinToString(", ") { it.optString("title") }
+        val sleepLine = Health.sleepLine(ctx)
         if (ev.isEmpty() && tk.isEmpty() && od == 0) {
             if (!s.hasIncome) {
-                notify(ctx, 1, CH_REM, "Selamat pagi", listOf("Jadwalmu hari ini kosong.", billLine, chatLine, capLine).filter { it.isNotBlank() }.joinToString("\n"))
+                notify(ctx, 1, CH_REM, "Selamat pagi", listOf("Jadwalmu hari ini kosong.", focusLine, billLine, chatLine, capLine, sleepLine).filter { it.isNotBlank() }.joinToString("\n"))
                 return
             }
             val title = if (s.safeToday >= 0) "Aman belanja hari ini ${Rp.full(s.safeToday)}" else "Jatah bulan ini sudah terlewati ${Rp.full(-s.safeToday)}"
-            notify(ctx, 1, CH_REM, title, listOf("Jadwalmu hari ini kosong.", Safe.surplus("Minggu ini", s.wkDiff) + " · " + Safe.surplus("bulan ini", s.mDiff), billLine, chatLine, capLine).filter { it.isNotBlank() }.joinToString("\n"))
+            notify(ctx, 1, CH_REM, title, listOf("Jadwalmu hari ini kosong.", Safe.surplus("Minggu ini", s.wkDiff) + " · " + Safe.surplus("bulan ini", s.mDiff), focusLine, billLine, chatLine, capLine, sleepLine).filter { it.isNotBlank() }.joinToString("\n"))
             return
         }
         val title = "Hari ini: " + (count(ev.size, tk.size).ifBlank { "$od tugas terlambat" })
@@ -179,8 +185,10 @@ object Reminders {
         if (od > 0 && tk.isNotEmpty() || od > 0 && ev.isNotEmpty()) lines.add("$od tugas terlambat")
         moneyLine(s).takeIf { it.isNotBlank() }?.let { lines.add(it) }
         if (billLine.isNotBlank()) lines.add(billLine)
+        if (focusLine.isNotBlank()) lines.add(focusLine)
         if (chatLine.isNotBlank()) lines.add(chatLine)
         if (capLine.isNotBlank()) lines.add(capLine)
+        if (sleepLine.isNotBlank()) lines.add(sleepLine)
         notify(ctx, 1, CH_REM, title, lines.joinToString("\n"))
     }
 
@@ -219,12 +227,61 @@ object Reminders {
         notify(ctx, 2, CH_REM, title, lines.joinToString("\n"))
     }
 
+    /** Malam hari: tanyakan progres satu tugas yang tertunda, dengan tombol Selesai / Besok. */
+    fun checkIn(ctx: Context) {
+        val p = prefs(ctx); val td = LocalDate.now()
+        if (p.getString("chkDay", "") == td.toString()) return
+        val items = Store.items(ctx)
+        var pick: JSONObject? = null; var why = ""
+        for (i in 0 until items.length()) {
+            val t = items.optJSONObject(i) ?: continue
+            if (t.optString("k") != "td" || t.optBoolean("done") || t.optString("rep", "none") != "none") continue
+            val due = Agenda.parseDate(t.optString("due")) ?: continue
+            val late = java.time.temporal.ChronoUnit.DAYS.between(due, td)
+            val w = if (late >= 1) "Sudah $late hari lewat tenggat." else if (t.optInt("pp") >= 2) "Sudah ${t.optInt("pp")}× ditunda." else continue
+            if (pick == null || Agenda.score(t, td) > Agenda.score(pick, td)) { pick = t; why = w }
+        }
+        val t = pick ?: return
+        val id = t.optString("id"); val n = ("chk$id").hashCode()
+        val f = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        notify(ctx, n, CH_AGENDA, "Gimana progres \"${t.optString("title")}\"?", "$why Sudah selesai, atau geser ke besok?",
+            NotificationCompat.Action(0, "Selesai", PendingIntent.getBroadcast(ctx, n, Intent(ctx, ActionReceiver::class.java).setAction(ACT_DONE).putExtra("tid", id).putExtra("nid", n), f)),
+            NotificationCompat.Action(0, "Besok", PendingIntent.getBroadcast(ctx, n + 1, Intent(ctx, ActionReceiver::class.java).setAction(ACT_TMRW).putExtra("tid", id).putExtra("nid", n), f)))
+        p.edit().putString("chkDay", td.toString()).apply()
+    }
+
+    /** Minggu malam: ringkasan refleksi mingguan. */
+    fun weekly(ctx: Context) {
+        val td = LocalDate.now()
+        if (td.dayOfWeek != java.time.DayOfWeek.SUNDAY) return
+        val p = prefs(ctx)
+        if (p.getString("wkDay", "") == td.toString()) return
+        val items = Store.items(ctx)
+        val ws = td.minusDays(6)
+        val zone = ZoneId.systemDefault()
+        var done = 0; var spend = 0.0
+        for (i in 0 until items.length()) {
+            val o = items.optJSONObject(i) ?: continue
+            when (o.optString("k")) {
+                "td" -> { val at = o.optLong("doneAt", 0); if (at > 0) { val d = java.time.Instant.ofEpochMilli(at).atZone(zone).toLocalDate(); if (!d.isBefore(ws)) done++ } }
+                "t" -> { val d = Agenda.parseDate(o.optString("date")); if (d != null && !d.isBefore(ws) && o.optString("type") == "out" && o.optString("cat") !in Safe.FIX) spend += o.optDouble("amt", 0.0) }
+            }
+        }
+        val days = Health.cache(ctx).optJSONObject("days")
+        val sl = (0..6).mapNotNull { days?.optJSONObject(ws.plusDays(it.toLong()).toString())?.optInt("sleep", 0)?.takeIf { m -> m > 0 } }
+        val lines = listOfNotNull("$done tugas selesai minggu ini", "Belanja harian ${Rp.short(spend)}", if (sl.isNotEmpty()) "Rata-rata tidur ${sl.average().toInt() / 60}j ${sl.average().toInt() % 60}m" else null)
+        notifyR(ctx, 6, CH_REM, "Refleksi minggu ini siap", lines.joinToString(" · ") + "\nKetuk untuk melihat pola, pencapaian, dan rencana minggu depan.", "diri")
+        p.edit().putString("wkDay", td.toString()).apply()
+    }
+
     /** Pengingat acara / tugas dengan tombol Selesai (tugas) dan Tunda. */
     fun agendaNotify(ctx: Context, nid: Int, title: String, text: String, taskId: String?) {
         val f = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val acts = ArrayList<NotificationCompat.Action>()
         if (taskId != null) acts.add(NotificationCompat.Action(0, "Selesai", PendingIntent.getBroadcast(
             ctx, nid, Intent(ctx, ActionReceiver::class.java).setAction(ACT_DONE).putExtra("tid", taskId).putExtra("nid", nid), f)))
+        if (taskId != null) acts.add(NotificationCompat.Action(0, "Besok", PendingIntent.getBroadcast(
+            ctx, nid + 2, Intent(ctx, ActionReceiver::class.java).setAction(ACT_TMRW).putExtra("tid", taskId).putExtra("nid", nid), f)))
         acts.add(NotificationCompat.Action(0, "Tunda 10 mnt", PendingIntent.getBroadcast(
             ctx, nid + 1, Intent(ctx, ActionReceiver::class.java).setAction(ACT_SNOOZE).putExtra("nid", nid)
                 .putExtra("title", title).putExtra("text", text).putExtra("tid", taskId), f)))
@@ -330,7 +387,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         when (intent.getStringExtra("kind")) {
             "pagi" -> Reminders.morning(ctx)
-            "malam" -> Reminders.evening(ctx)
+            "malam" -> { Reminders.evening(ctx); Reminders.checkIn(ctx); Reminders.weekly(ctx) }
             "agenda" -> Agenda.fire(ctx)
             "snooze" -> Reminders.agendaNotify(
                 ctx, intent.getIntExtra("nid", 0), intent.getStringExtra("title") ?: "Pengingat",
@@ -357,6 +414,14 @@ class ActionReceiver : BroadcastReceiver() {
             Reminders.ACT_DONE -> {
                 NotificationManagerCompat.from(ctx).cancel(nid)
                 intent.getStringExtra("tid")?.let { Agenda.markDone(ctx, it) }
+                Agenda.schedule(ctx)
+                SafeWidget.updateAll(ctx)
+                MainActivity.refresh()
+                return
+            }
+            Reminders.ACT_TMRW -> {
+                NotificationManagerCompat.from(ctx).cancel(nid)
+                intent.getStringExtra("tid")?.let { Agenda.postpone(ctx, it) }
                 Agenda.schedule(ctx)
                 SafeWidget.updateAll(ctx)
                 MainActivity.refresh()

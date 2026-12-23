@@ -61,4 +61,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     // Pengenal teks (OCR) yang berjalan sepenuhnya di HP, model ikut di dalam APK
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Membaca data kesehatan (Samsung Health -> Health Connect), di HP saja
+    implementation("androidx.health.connect:connect-client:1.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }

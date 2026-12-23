@@ -46,6 +46,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.health.connect.client.PermissionController
 import androidx.webkit.WebViewAssetLoader
 import androidx.work.WorkManager
 import com.google.android.gms.tasks.Tasks
@@ -101,6 +102,10 @@ class MainActivity : AppCompatActivity() {
         val t = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         js("window.onVoice&&onVoice(${if (t == null) "null" else JSONObject.quote(t)})")
     }
+    private val hcPerm = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { g ->
+        Thread { try { Health.sync(this) } catch (_: Exception) {}; js("window.onHealth&&onHealth(${g.size})") }.start()
+    }
+    @Volatile private var route: String? = null
     /** Isi yang dibagikan ke Hidupku dari aplikasi lain, menunggu diambil tampilan. */
     @Volatile private var shared: String? = null
     private val calPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -192,12 +197,14 @@ class MainActivity : AppCompatActivity() {
         }
         Reminders.schedule(this)
         applySecure()
+        route = intent?.getStringExtra("route")
         handleShare(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        intent.getStringExtra("route")?.let { r -> js("location.hash=${JSONObject.quote(r)}") }
         handleShare(intent)
     }
 
@@ -542,6 +549,29 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun copy(text: String) = runOnUiThread {
             (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Hidupku", text))
         }
+        @JavascriptInterface fun takeRoute(): String { val r = route ?: ""; route = null; return r }
+
+        // ---------- kesehatan (Health Connect) & waktu layar ----------
+        @JavascriptInterface fun healthStatus(): String = try { Health.status(ctx) } catch (e: Exception) { "{\"sdk\":1}" }
+        @JavascriptInterface fun healthCache(): String = Health.cache(ctx).toString()
+        @JavascriptInterface fun requestHealth() = runOnUiThread {
+            try { hcPerm.launch(Health.PERMS) } catch (e: Exception) { js("window.toastMsg&&toastMsg('Health Connect belum siap di HP ini')") }
+        }
+        @JavascriptInterface fun syncHealth() { Thread { try { Health.sync(ctx) } catch (_: Exception) {}; js("window.onHealth&&onHealth(-1)") }.start() }
+        @JavascriptInterface fun openHealthInstall() = runOnUiThread {
+            try { startActivity(Health.installIntent()) } catch (e: Exception) {
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${Health.PROVIDER}"))) } catch (_: Exception) { js("window.toastMsg&&toastMsg('Cari Health Connect di Play Store')") }
+            }
+        }
+        @JavascriptInterface fun openHealthSettings() = runOnUiThread {
+            try { startActivity(Health.settingsIntent()) } catch (e: Exception) { js("window.toastMsg&&toastMsg('Buka aplikasi Health Connect')") }
+        }
+        @JavascriptInterface fun usageAccess(): Boolean = Usage.granted(ctx)
+        @JavascriptInterface fun openUsageAccess() = runOnUiThread {
+            try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName"))) }
+            catch (e: Exception) { try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } catch (_: Exception) {} }
+        }
+        @JavascriptInterface fun usage(days: Int): String = try { Usage.json(ctx, days.coerceIn(1, 30)) } catch (e: Exception) { "null" }
         @JavascriptInterface fun takeShared(): String { val s = shared ?: ""; shared = null; return s }
         @JavascriptInterface fun canVoice(): Boolean =
             Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(packageManager) != null

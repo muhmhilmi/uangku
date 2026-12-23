@@ -301,6 +301,38 @@ main.enter{animation:pg .26s var(--ease)}
 .uprev{border:1px solid var(--line);border-radius:18px;padding:10px;margin-top:6px}
 .uprev .seg{margin-bottom:8px}
 .quick.big input{height:56px;font-size:17px}
+.mic{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--em);display:grid;place-items:center}
+.mic svg{width:21px;height:21px;color:var(--em)}
+nav.tabs a{position:relative}
+.bdg{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:800 11px/18px "PJS",system-ui,sans-serif;font-style:normal;text-align:center}
+.cap{padding:12px 0;border-top:1px solid var(--line)}
+.hd+.cap,.qlbl+.cap,.xs+.cap{border-top:0}
+.caph{display:flex;align-items:center;gap:8px;margin-bottom:6px;min-width:0}
+.caph .src{margin-left:auto;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.capk{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:3px 9px 3px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.capk svg{width:13px;height:13px}
+.capt{margin:0;font-size:14.5px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cn{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.chip.sm{padding:5px 11px;font-size:12.5px}
+.capks{margin:2px 0 8px;flex-wrap:wrap}
+.chatc{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px;cursor:pointer;background:var(--card);box-shadow:var(--sh)}
+.chatc:active{transform:scale(.99)}
+.keyl{margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.45}
+.keyl li{margin:3px 0;overflow-wrap:anywhere}
+.keyl li::marker{color:var(--em)}
+.brow2{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;cursor:pointer}
+.brow2 i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.brow2 svg{width:19px;height:19px}
+.brow2 b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow2 span{display:block;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drafts{display:grid;gap:8px;margin:0 0 12px}
+.drafts button{text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.4}
+.quote{border-left:3px solid var(--em);padding:8px 12px;background:var(--soft);border-radius:0 12px 12px 0;font-size:14px;margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere}
+.msgs{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:4px 12px;-webkit-user-select:text;user-select:text}
+.msgs p{margin:8px 0;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}
+.msgs p.me{text-align:right;color:var(--emi)}
+.srow select{height:40px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 10px;font-size:14px}
+
 [data-theme=dark] .sheet{background:rgb(0 0 0/.6)}
 </style>
 </head>
@@ -314,8 +346,8 @@ main.enter{animation:pg .26s var(--ease)}
   <a href="#beranda" data-t="beranda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</a>
   <a href="#agenda" data-t="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3"/></svg>Agenda</a>
   <button class="plus" data-a="new-any" aria-label="Tambah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-  <a href="#transaksi" data-t="transaksi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Transaksi</a>
-  <a href="#rencana" data-t="rencana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Rencana</a></nav>
+  <a href="#inbox" data-t="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/></svg>Inbox<i class="bdg" id="ibBadge" hidden></i></a>
+  <a href="#uang" data-t="uang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3zM3 7l12-4v4M17 13h.01"/></svg>Uang</a></nav>
 
 <main class="wrap" id="main"></main>
 <div class="sheet" id="sheet" hidden><div class="sheet-card" role="dialog" aria-modal="true"><header><h3 id="shT"></h3><button class="ib" id="shX" aria-label="Tutup">Tutup</button></header><div id="shB"></div></div></div>
@@ -366,7 +398,7 @@ const IC={pu:{n:'Pasar uang & deposito',c:'#7fd9b5',risk:'Rendah',h:'Di bawah 1 
 const ALLOC={Konservatif:{pu:40,pt:45,emas:10,saham:5},Moderat:{pu:20,pt:35,emas:10,saham:35},Agresif:{pu:10,pt:20,emas:10,saham:60}};
 const QUIZ=[['Kapan uang yang diinvestasikan akan Anda pakai?',['Kurang dari 1 tahun','1–3 tahun','3–5 tahun','Lebih dari 5 tahun']],['Jika nilai investasi turun 20% dalam sebulan, Anda akan…',['Jual semuanya','Jual sebagian','Mendiamkan','Menambah']],['Pengalaman investasi Anda',['Belum pernah','Tabungan atau deposito','Reksa dana atau SBN','Saham']],['Dana darurat yang sudah Anda punya',['Belum ada','Kurang dari 3 bulan','3–6 bulan','Lebih dari 6 bulan']],['Tujuan utama berinvestasi',['Menjaga nilai uang','Pendapatan rutin','Tumbuh seimbang','Tumbuh semaksimal mungkin']]];
 
-let items=new Map(),tab='beranda',planSub='anggaran',cur=ym(today()),txFilter='semua',txQ='',txDay=null,quizAns={},ver=0,lastIns=[],sim={m:1000000,y:10,r:8},inboxCache=[],lastDay=today();
+let items=new Map(),tab='beranda',planSub='transaksi',cur=ym(today()),txFilter='semua',txQ='',txDay=null,quizAns={},ver=0,lastIns=[],sim={m:1000000,y:10,r:8},inboxCache=[],lastDay=today();
 const LS='keuangan-saya-v1';
 function loadAll(){try{const s=AN?AN.load():localStorage.getItem(LS);const a=JSON.parse(s||'[]');items=new Map((Array.isArray(a)?a:[]).filter(o=>o&&o.id).map(o=>[o.id,o]))}catch(e){items=new Map()}ver++}
 function persist(){const s=JSON.stringify([...items.values()]);try{if(AN)AN.save(s);else localStorage.setItem(LS,s)}catch(e){toast('Gagal menyimpan')}}
@@ -538,7 +570,7 @@ const wdIdx=w=>({minggu:0,ahad:0,senin:1,selasa:2,rabu:3,kamis:4,jumat:5,"jum'at
 const MONRE='januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|jan|feb|mar|apr|jun|jul|agu|agt|ags|sep|okt|nov|des';
 const monIdx=m=>({jan:1,feb:2,mar:3,apr:4,mei:5,jun:6,jul:7,agu:8,agt:8,ags:8,sep:9,okt:10,nov:11,des:12})[m.slice(0,3)];
 function nextWd(w,from){let d=from;for(let i=0;i<7;i++){if(dowOf(d)===w)return d;d=addDays(d,1)}return d}
-function parseLife(src){const s=String(src||'');let raw=' '+s.toLowerCase().replace(/\s+/g,' ')+' ';const td=today(),frags=[];let date='',time='',end='',rep='none',past=false,m;
+function parseLife(src,base){const s=String(src||'').replace(/https?:\/\/\S+/g,' ');let raw=' '+s.toLowerCase().replace(/[?!;,]+(?=\s|$)/g,' ').replace(/\s+/g,' ')+' ';const td=base||today(),frags=[];let date='',time='',end='',rep='none',past=false,m;
  const cut=re=>{const r=raw.match(re);if(r){raw=raw.replace(r[0],' ');frags.push(r[0].trim());return r}return null};
  if(cut(/ (?:tiap|setiap) hari kerja | hari kerja | senin ?(?:-|s\/d|sampai) ?jumat /))rep='weekdays';
  else if(cut(/ (?:tiap|setiap) hari /))rep='daily';
@@ -622,7 +654,7 @@ function prodInsight(){const d=tasksAll().map(t=>t.doneAt).filter(Boolean).map(x
  return`<section class="card" style="margin-top:14px"><div class="ai-chip">${svg(IC_.spark)}Pola produktivitas</div><p class="sm" style="margin:8px 0 0">Kamu paling sering menyelesaikan tugas sekitar <b>${pad(bh)}.00–${pad((bh+2)%24)}.00</b>, dan paling produktif di hari <b>${WD[bw]}</b>. Taruh tugas berat di waktu itu.</p></section>`}
 
 /* ---- tambah cepat universal ---- */
-function anySheet(text){anyType=null;anyParsed=null;openInfo('Tambah',`<div class="quick big">${svg(IC_.spark)}<input id="u_text" placeholder="Ketik apa saja…" autocomplete="off" enterkeyhint="done" aria-label="Tambah cepat"></div>
+function anySheet(text){anyType=null;anyParsed=null;openInfo('Tambah',`<div class="quick big">${svg(IC_.spark)}<input id="u_text" placeholder="Ketik atau ucapkan apa saja…" autocomplete="off" enterkeyhint="done" aria-label="Tambah cepat">${micBtn('u_text')}</div>
  <p class="qhint">Contoh: <b>kopi 25rb</b> · <b>rapat KP besok jam 9</b> · <b>kumpulkan laporan jumat</b> · <b>gym tiap senin jam 6 pagi</b></p><div id="u_prev"></div>
  <div class="tiles"><button data-a="new-tx"><i>${svg(IC_.wallet)}</i>Transaksi</button><button data-a="new-ev"><i>${svg(IC_.cal)}</i>Acara</button><button data-a="new-td"><i>${svg('M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11')}</i>Tugas</button><button data-a="scan"><i>${svg(IC_.cam)}</i>Scan struk</button></div>`);
  if(text){$('#u_text').value=text;updAny()}setTimeout(()=>$('#u_text')?.focus(),80)}
@@ -630,7 +662,7 @@ function updAny(){const el=$('#u_text');if(!el)return;const v=el.value.trim(),bo
  if(ty==='tx'){const q=parseQuick(v);anyParsed.tx=q;line=`<b>${q.type==='in'?'Pemasukan':'Pengeluaran'} ${q.amt?fmt(q.amt):'(jumlah belum ada)'}</b><br>${esc(q.note||'')}${q.cat?' · '+esc(q.cat):''} · ${dRel(q.date)}`}
  else if(ty==='ev')line=`<b>${esc(p.title||'(tanpa judul)')}</b><br>${p.date?dRel(p.date):'Hari ini'}${p.time?' '+hhmm(p.time)+(p.end?'–'+hhmm(p.end):''):', sepanjang hari'}${p.rep!=='none'?' · ↻ '+REPS[p.rep]:''}${p.amt?' · biaya '+sfmt(p.amt):''}`;
  else line=`<b>${esc(p.title||'(tanpa judul)')}</b><br>${p.date||p.time?'Tenggat '+dRel(p.date||today()).toLowerCase()+(p.time?' '+hhmm(p.time):''):'Tanpa tenggat'}${p.rep!=='none'?' · ↻ '+REPS[p.rep]:''}`;
- box.innerHTML=`<div class="uprev"><div class="seg">${[['tx','Transaksi'],['ev','Acara'],['td','Tugas']].map(([k,l])=>`<button type="button" class="${ty===k?'on':''}" data-a="u-type" data-t="${k}">${l}</button>`).join('')}</div><p class="sm" style="margin:2px 4px 12px">${line}</p><div class="acts" style="padding:0"><button class="btn em" data-a="u-save">Simpan</button><button class="btn ghost" data-a="u-detail">Ubah detail</button></div></div>`}
+ box.innerHTML=`<div class="uprev"><div class="seg">${[['tx','Transaksi'],['ev','Acara'],['td','Tugas']].map(([k,l])=>`<button type="button" class="${ty===k?'on':''}" data-a="u-type" data-t="${k}">${l}</button>`).join('')}</div><p class="sm" style="margin:2px 4px 12px">${line}</p><div class="acts" style="padding:0"><button class="btn em" data-a="u-save">Simpan</button><button class="btn ghost" data-a="u-detail">Ubah detail</button><button class="btn ghost" data-a="u-cap">Tangkap dulu</button></div></div>`}
 function anyObj(){const p=anyParsed;if(!p)return null;const v=$('#u_text')?.value.trim()||'';
  if(p.type==='tx'){const q=p.tx||parseQuick(v);return{kind:'tx',o:{type:q.type,amt:q.amt,cat:q.cat||'Lainnya',w:q.w||all('w')[0]?.id,date:q.date,note:q.note}}}
  const title=p.title||v;
@@ -687,6 +719,213 @@ function tdSheet(t){const isNew=!t||!t.id;t={title:'',due:'',time:'',prio:2,rep:
 window.onCalPerm=g=>{refreshCal();if(!$('#sheet').hidden&&$('#shT').textContent==='Pengaturan')settingsSheet();render();toast(g?'Kalender terhubung':'Izin kalender tidak diberikan')};
 
 
+/* ================= inbox: tangkapan, ringkasan chat, draft balasan (semua offline) ================= */
+const APPN={wa:'WhatsApp',tg:'Telegram',mail:'Email'},APPC={wa:'#16a34a',tg:'#0ea5e9',mail:'#e2474c'};
+const SRCN={manual:'Diketik',voice:'Suara',share:'Dibagikan',ocr:'Screenshot',pdf:'PDF',wa:'WhatsApp',tg:'Telegram',mail:'Email',exp:'Ekspor chat'};
+const IC2={chat:'M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z',inbox:'M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',check:'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'};
+const CAPK={tugas:['Tugas','#3561f0',IC2.check],janji:['Janji & acara','#0d9488',IC_.cal],tagihan:['Tagihan & uang','#c27c00',IC_.wallet],info:['Info penting','#64748b','M12 16v-5M12 8h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'],ide:['Ide & belajar','#9333ea','M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z']};
+const CKS=Object.keys(CAPK);
+const CSEED={tugas:'tugas kerjakan kerjain kumpulkan kumpulin deadline revisi kirim kirimkan siapkan submit upload laporan selesaikan lupa harus wajib tolong buatkan perbaiki print cetak form daftar beli ambil jemput',janji:'rapat meeting ketemu ketemuan janji bimbingan kelas kuliah acara hadir datang dateng zoom gmeet meet seminar webinar undangan nikahan kondangan ultah reuni bukber sidang ujian presentasi interview wawancara',tagihan:'bayar transfer tagihan iuran kas patungan cicilan invoice tempo lunas rekening norek spp ukt token listrik denda biaya harga total tarif',info:'info informasi pengumuman diumumkan berikut update kabar libur berubah diganti dibatalkan diundur lokasi alamat nomor catatan',ide:'ide kepikiran pengen pengin ingin coba belajar baca tonton nonton referensi rekomendasi buku kursus konten proyek bisnis rencana mungkin suatu link'};
+const CSTOP=new Set('aku saya kamu lu lo gue gw dia kita kami kalian mereka yang ini itu ada aja saja juga lagi bisa mau sih dong deh kok kan nih tuh wkwk wkwkwk haha hehe hihi oke okee sip iya yaa yah nah terus trus jadi tapi kalo kalau klo buat untuk utk dan atau dari dengan dgn pada sama dah lah pun nya kak mas mbak bang pak bro sis min guys gais teman temen semua semuanya udah sudah belum tidak nggak ngga enggak gak'.split(' '));
+const ctok=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/https?:\S+/g,' link ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!CSTOP.has(w)&&!/^\d+$/.test(w));
+const QRE=/\?|^(apa|apakah|kapan|dimana|di mana|gimana|bagaimana|kenapa|siapa|berapa|bisa|boleh|jadi|udah|sudah)\b|\b(bisa (ga|gak|nggak|ngga|tidak)|kah)\b/i;
+const RQRE=/\b(tolong|minta|mohon|bantu|kirimin|kirimkan|transfer|tf|bayar|kabari|kabarin|konfirmasi|share)\b/i;
+const INRE=/\b(ayo|yuk|kuy|ikut|dateng|datang|kumpul|ketemu|meet|rapat|main)\b/i;
+const DTRE=/\b(besok|besuk|lusa|hari ini|nanti (pagi|siang|sore|malam)|jam \d|pukul \d|pkl|\d{1,2}[.:]\d{2}|senin|selasa|rabu|kamis|jumat|sabtu|minggu depan|tanggal \d|tgl)/i;
+const AMRE=/(rp\.? ?\d|\b\d+(?:[.,]\d+)? ?(rb|ribu|k|jt|juta)\b|\b\d{1,3}(?:\.\d{3})+\b)/i;
+const IMPRE=/(penting|pengumuman|info|tolong|wajib|deadline|segera|jangan lupa|dimohon|harap|mohon|reminder|pengingat|dibatalkan|diundur|dimajukan|berubah|dipindah)/i;
+const LOWRE=/^(ok|oke+|okey|sip+|siap|iya+|ya+|y|wkwk\w*|haha\w*|hehe\w*|mantap\w*|makasih\w*|thanks|thx|noted|done|amin+|aamiin+|\W{1,6})[\s!.]*$/i;
+const MEDRE=/^(📷|🎤|🎥|📄|🎵|📍|👤|🖼|gif\b|stiker|sticker|foto$|video$|pesan suara|voice message|<media)/i;
+let chatVer=0,sugMemo=null,pendMemo=null,chatMsgs=[],inbSub='tangkap',chatWin=1,capOver={},voiceTo=null,meReC=null,meReK=null,lastSug=[],voiceOK=null,infoCache=new Map();
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function meRe(){const k=String(settings().meNames||'');if(k===meReK)return meReC;meReK=k;const ns=k.split(',').map(x=>x.trim()).filter(x=>x.length>=2);meReC=ns.length?new RegExp('(^|[^a-z])@?('+ns.map(escRe).join('|')+')([^a-z]|$)','i'):null;return meReC}
+function loadChats(){chatMsgs=[];chatVer++;infoCache.clear();if(!AN||!AN.chats)return;try{const a=JSON.parse(AN.chats()||'[]');if(Array.isArray(a))chatMsgs=a.filter(m=>m&&m.chat&&m.text).map(m=>({...m,ts:N(m.ts)}))}catch(e){}}
+const chatOn=()=>!!(AN&&prefs().chatOn);
+const ckey=m=>m.app+':'+m.chat;
+const dayStart=n=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()-(n-1)*864e5};
+function timeAgo(ts){const d=Date.now()-ts,dt=new Date(ts),hm=pad(dt.getHours())+'.'+pad(dt.getMinutes());if(d<6e4)return'baru saja';if(d<36e5)return Math.floor(d/6e4)+' mnt lalu';const ds=dstr(dt);if(ds===today())return hm;if(ds===addDays(today(),-1))return'kemarin '+hm;return+ds.slice(8)+' '+MON[+ds.slice(5,7)-1]+' '+hm}
+const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s};
+const firstName=s=>{const w=String(s||'').trim().split(/\s+/);return/^(pak|bu|bapak|ibu|mas|mbak|kak|bang|prof|dr)\.?$/i.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0]||s};
+function chatGroups(since,withMuted){const g=new Map(),mute=new Set(withMuted?[]:settings().chatMute||[]);for(const m of chatMsgs){if(m.ts<since)continue;const k=ckey(m);if(mute.has(k))continue;let c=g.get(k);if(!c){c={key:k,app:m.app,chat:m.chat,group:false,pkg:m.pkg,msgs:[]};g.set(k,c)}if(m.group)c.group=true;c.msgs.push(m)}const out=[...g.values()];out.forEach(c=>c.msgs.sort((a,b)=>a.ts-b.ts));return out}
+
+/* ---- perlu dibalas (aturan sama dengan Chats.pending di Kotlin) ---- */
+function asks(m,c,me){if(m.from==='me')return false;const t=m.text||'';if(c.group&&!(me&&me.test(t)))return false;return QRE.test(t)||RQRE.test(t)||INRE.test(t)}
+function pendingReply(c){if(c.app==='mail')return null;const me=meRe();let base=N((settings().replied||{})[c.key]);c.msgs.forEach(m=>{if(m.from==='me')base=Math.max(base,m.ts)});const lim=Date.now()-48*36e5,q=c.msgs.filter(m=>m.ts>base&&m.ts>lim&&asks(m,c,me));return q.length?q[q.length-1]:null}
+function pendingAll(){if(!chatOn())return[];const mk=ver+'|'+chatVer+'|'+Math.floor(Date.now()/6e4);if(pendMemo&&pendMemo.k===mk)return pendMemo.v;const v=chatGroups(Date.now()-48*36e5).map(c=>({c,m:pendingReply(c)})).filter(x=>x.m).sort((a,b)=>b.m.ts-a.m.ts);pendMemo={k:mk,v};return v}
+
+/* ---- ringkasan: TextRank (kemiripan TF-IDF + PageRank) + bobot sinyal penting ---- */
+function keyMsgs(c,k,maxN){const me=meRe(),ms=c.msgs.slice(-(maxN||200)).filter(m=>!LOWRE.test(m.text.trim())&&!MEDRE.test(m.text.trim())).map(m=>({m,w:ctok(m.text)})).filter(x=>x.w.length>=2);const n=ms.length;if(!n)return{key:[],topics:[]};
+ const df={};ms.forEach(x=>new Set(x.w).forEach(w=>df[w]=(df[w]||0)+1));const idf=w=>Math.log(1+n/df[w]);
+ const vec=ms.map(x=>{const v={};x.w.forEach(w=>v[w]=(v[w]||0)+idf(w));let s=0;for(const w in v)s+=v[w]*v[w];return{v,nr:Math.sqrt(s)||1}});
+ const W=ms.map(()=>new Float32Array(n)),out=new Float32Array(n);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){let s=0;const a=vec[i].v,b=vec[j].v;for(const w in a)if(b[w])s+=a[w]*b[w];if(s){s/=vec[i].nr*vec[j].nr;W[i][j]=W[j][i]=s;out[i]+=s;out[j]+=s}}
+ let pr=new Float32Array(n).fill(1/n);for(let it=0;it<18;it++){const nx=new Float32Array(n);for(let j=0;j<n;j++){if(!out[j])continue;const f=pr[j]/out[j];for(let i=0;i<n;i++)if(W[j][i])nx[i]+=W[j][i]*f}for(let i=0;i<n;i++)nx[i]=.15/n+.85*nx[i];pr=nx}
+ const sc=ms.map((x,i)=>{const t=x.m.text;let b=1;if(me&&me.test(t))b+=1;if(QRE.test(t))b+=.3;if(DTRE.test(t))b+=.6;if(AMRE.test(t))b+=.4;if(IMPRE.test(t))b+=.5;b*=Math.min(1,.35+x.w.length/10);if(x.m.from==='me')b*=.6;return{m:x.m,s:pr[i]*n*b}});
+ const top=[...sc].sort((a,b)=>b.s-a.s).slice(0,k).sort((a,b)=>a.m.ts-b.m.ts);
+ const tf={};ms.forEach(x=>x.w.forEach(w=>{if(df[w]>=2)tf[w]=(tf[w]||0)+idf(w)}));const topics=Object.entries(tf).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+ return{key:top.map(x=>x.m),best:top.length?Math.max(...top.map(x=>x.s)):0,topics}}
+function chatInfo(c){const ck=c.key+'|'+c.msgs.length+'|'+(c.msgs.length?c.msgs[c.msgs.length-1].ts:0)+'|'+ver;const hit=infoCache.get(ck);if(hit)return hit;const n=c.msgs.length,k=Math.min(3,Math.max(1,Math.ceil(n/4)));const r=keyMsgs(c,k);const me=meRe();
+ const info={...r,pend:pendingReply(c),mention:!!(me&&c.msgs.some(m=>m.from!=='me'&&me.test(m.text))),people:new Set(c.msgs.filter(m=>m.from!=='me').map(m=>m.from)).size,last:n?c.msgs[n-1].ts:0};infoCache.set(ck,info);return info}
+
+/* ---- tangkapan: Naive Bayes (belajar dari koreksimu) + aturan bahasa ---- */
+let capM=null;
+function capModel(){if(capM&&capM.k===ver)return capM;const cnt={},tot={},docs={},V=new Set();CKS.forEach(c=>{cnt[c]={};tot[c]=0;docs[c]=1});const add=(c,ws,w)=>{if(!cnt[c])return;docs[c]+=w;ws.forEach(x=>{cnt[c][x]=(cnt[c][x]||0)+w;tot[c]+=w;V.add(x)})};
+ Object.entries(CSEED).forEach(([c,s])=>add(c,s.split(' '),.5));
+ all('td').slice(-150).forEach(t=>add('tugas',ctok(t.title),.4));all('ev').slice(-150).forEach(e=>add('janji',ctok(e.title),.4));
+ (settings().capTrain||[]).forEach(x=>add(x.k,String(x.w||'').split(' ').filter(Boolean),2));
+ capM={k:ver,cnt,tot,docs,V:V.size||1};return capM}
+function capRules(s,base){const L=' '+String(s).toLowerCase().replace(/\s+/g,' ')+' ',p=parseLife(String(s).slice(0,400),base),r={tugas:0,janji:0,tagihan:0,info:0,ide:0};
+ const bill=/(bayar|transfer|\btf\b|tagihan|iuran|\bkas\b|patungan|cicil|invoice|jatuh tempo|lunas|rekening|norek|spp|ukt|token|denda|total|tarif|biaya)/.test(L);
+ if(p.amt&&bill)r.tagihan+=3;else if(p.amt)r.tagihan+=1.2;else if(bill)r.tagihan+=.8;
+ const evw=/(rapat|meeting|ketemu|ketemuan|janji|bimbingan|kelas|kuliah|acara|hadir|datang|dateng|zoom|gmeet|g-meet| meet |seminar|webinar|undangan|nikahan|pernikahan|kondangan|ultah|ulang tahun|reuni|bukber|kajian|sidang|ujian|presentasi|interview|wawancara|kumpul di|futsal|badminton|gym|nonton|makan bareng|ngopi|nongkrong|main ke|jalan ke|pulang)/.test(L);
+ if((p.time||p.date)&&evw)r.janji+=3;else if(p.time&&!p.past)r.janji+=1.2;else if(evw)r.janji+=.6;
+ if(/(tolong|kerjakan|kerjain|kumpulkan|kumpulin|deadline|\bdl\b|revisi|kirim(in|kan)?\b|siapkan|submit|upload|jangan lupa|\bharus\b|wajib|selesaikan|perbaiki|isi form|daftar|print|cetak|beli(in|kan)?\b)/.test(L))r.tugas+=2;
+ if(/( ide |kepikiran|pengen|pengin|ingin|belajar|baca| nonton|tonton|referensi|rekomendasi| coba |https?:)/.test(L))r.ide+=1.5;
+ if(/(pengumuman|informasi| info |diumumkan|update|berubah|diganti|dibatalkan|diundur|dipindah|libur|catatan)/.test(L))r.info+=1.5;
+ return{r,p}}
+function classifyCap(text,base){const m=capModel(),{r,p}=capRules(text,base),ws=ctok(text).filter(w=>CKS.some(c=>m.cnt[c][w])),D=mean(Object.values(m.docs))*CKS.length;
+ const lp=CKS.map(c=>{let v=Math.log(m.docs[c]/D);ws.forEach(w=>{v+=Math.log(((m.cnt[c][w]||0)+.1)/(m.tot[c]+.1*m.V))});return v+r[c]*1.3});
+ if(!ws.length&&!Object.values(r).some(Boolean))return{kind:'info',p:.3,score:0,r,parsed:p};
+ const mx=Math.max(...lp),ex=lp.map(v=>Math.exp(v-mx)),s=ex.reduce((a,b)=>a+b,0);let bi=0;ex.forEach((v,i)=>{if(v>ex[bi])bi=i});const kind=CKS[bi];return{kind,p:ex[bi]/s,score:r[kind],r,parsed:p}}
+function shortTitle(text,p){let t=String((p&&p.title)||text).replace(/https?:\/\/\S+/g,'').split(/\n/)[0];const s=t.split(/(?<=[.!?])\s+/)[0];if(s.length>=8)t=s;const me=meRe();
+ for(let i=0;i<4;i++){const b=t;t=t.replace(/^(tolong|mohon|jangan lupa|reminder|pengingat|info|guys|gais|halo|hai|assalamualaikum|teman[- ]teman|temen[- ]temen|rekan[- ]rekan|bro|sis|bang|nak|kak|mas|mbak|pak|bu|bisa|boleh|mau|jadi|ayo|yuk)\b[,:!.\s]*/i,'').trim();if(me){const m=t.match(me);if(m&&m.index===0)t=t.slice(m[0].length).replace(/^[,:!.\s]+/,'')}if(t===b)break}
+ t=t.replace(/\s+(ya+|dong|deh|guys|gais|semua|ok|oke)(?=[\s,.!?]|$)/gi,'').replace(/\s+(di link|link|paling lambat|maksimal|maks|sebelum|sampai|hingga)\s*$/i,'').replace(/[.!?,:\s]+$/,'');const ci=t.indexOf(', ');if(ci>=10)t=t.slice(0,ci);t=clip(t,70);return t?t.charAt(0).toUpperCase()+t.slice(1):'(tanpa judul)'}
+function capAmt(c,p){if(c.src==='ocr'||c.src==='pdf'){const r=parseReceipt(c.text);if(r.amt)return r.amt}return N((p||parseLife(c.text,c.base)).amt)}
+const capNew=()=>all('cap').filter(c=>(c.status||'new')==='new').sort((a,b)=>N(b.ts)-N(a.ts));
+function addCap(text,src,extra){const base=today(),r=classifyCap(text,base);return put({k:'cap',text:String(text).trim(),src,kind:r.kind,p:Math.round(r.p*100)/100,status:'new',base,...(extra||{})})}
+function chatSuggest(days){if(!chatOn())return[];const mk=(days||3)+'|'+ver+'|'+chatVer+'|'+JSON.stringify(capOver)+'|'+today();if(sugMemo&&sugMemo.k===mk)return(lastSug=sugMemo.v);const seen=new Set(settings().capSeen||[]),since=Date.now()-(days||3)*864e5,me=meRe(),out=[],td=today();
+ chatGroups(since).forEach(c=>{if(c.app==='mail')return;c.msgs.forEach(m=>{const t=m.text;if(m.from==='me'||seen.has(m.id)||LOWRE.test(t.trim())||MEDRE.test(t.trim()))return;
+  if(!(DTRE.test(t)||AMRE.test(t)||/(tolong|deadline|kumpul|jangan lupa|wajib|harus)/i.test(t)))return;
+  if(c.group&&!(me&&me.test(t))&&!IMPRE.test(t)&&!DTRE.test(t))return;
+  const base=dstr(new Date(m.ts)),r=classifyCap(t,base);if(!['tugas','janji','tagihan','info'].includes(r.kind))return;if(r.kind==='info'?!(r.score>=1.5&&r.parsed.date):!(r.score>=2||r.score>=1.2&&r.p>.6))return;if(r.parsed.date&&r.parsed.date<td)return;
+  out.push({mid:m.id,text:t,src:c.app,from:m.from,chat:c.chat,ts:m.ts,base,kind:capOver[m.id]||r.kind,p:r.p,key:c.key})})});
+ const st=new Set();lastSug=out.sort((a,b)=>b.ts-a.ts).filter(x=>{const k=x.key+'|'+shortTitle(x.text,parseLife(x.text,x.base)).toLowerCase();if(st.has(k))return false;st.add(k);return true}).slice(0,25);if(!days||days===3)sugMemo={k:mk,v:lastSug};return lastSug}
+function capFind(a){if(a.dataset.id){const c=items.get(a.dataset.id);return c?{...c}:null}const s=lastSug.find(x=>x.mid===a.dataset.mid);return s?{...s}:null}
+function capLearn(st,text,k){const tr=(st.capTrain||[]).concat([{w:ctok(text).slice(0,30).join(' '),k}]).slice(-300);return{...st,capTrain:tr}}
+function capFinish(c,kind,refId,status){let st=settings();st=capLearn(st,c.text,kind);if(c.mid)st={...st,capSeen:[...(st.capSeen||[]),c.mid].slice(-800)};put({...st,k:'set',id:'settings'},true);
+ if(c.id)put({...items.get(c.id),kind,status,ref:refId||''},true);else if(status==='kept')put({k:'cap',text:c.text,src:c.src,from:c.from,chat:c.chat,base:c.base,kind,status:'kept'},true)}
+function capDo(c,kind,paid){const p=parseLife(String(c.text).slice(0,400),c.base),t0=shortTitle(c.text,p),title=c.chat&&kind==='janji'&&!(chatGroups(0,true).find(x=>x.key===c.src+':'+c.chat)||{}).group&&!t0.toLowerCase().includes(String(c.chat).toLowerCase())?t0+' – '+c.chat:t0,note=[c.chat?'Dari '+(APPN[c.src]?APPN[c.src]+' ':'')+c.chat+(c.from&&c.from!==c.chat?' · '+c.from:''):'',c.src==='ocr'?'Dari screenshot':c.src==='pdf'?'Dari PDF':''].filter(Boolean).join(' ');let o=null,msg='',edit=null;
+ if(kind==='tugas'){o=put({k:'td',title,due:p.date||(p.time?today():''),time:p.time,prio:/\b(penting|urgent|segera)\b|!/.test(String(c.text).toLowerCase())?3:2,rep:'none',rdate:'',done:false,subs:[],note},true);msg='Tugas ditambahkan'+(o.due?' · '+dRel(o.due).toLowerCase():'');edit=()=>tdSheet(items.get(o.id))}
+ else if(kind==='janji'){o=put({k:'ev',title,date:p.date||today(),time:p.time,end:p.end,allDay:!p.time,rep:'none',remind:p.time?15:-1,cost:0,cat:'Lainnya',loc:'',note},true);const cf=conflicts(eventsOn(o.date));msg=cf.has(o.id+'@'+o.date)?'Masuk jadwal, tapi bentrok dengan acara lain':'Masuk jadwal · '+dRel(o.date)+(o.time?' '+hhmm(o.time):'');edit=()=>evSheet(items.get(o.id))}
+ else if(kind==='tagihan'){const amt=capAmt(c,p);if(paid){capFinish(c,kind,'','done');txSheet({type:'out',amt,note:title,date:today(),w:all('w')[0]?.id,cat:classify('out',title)?.cat||'Lainnya'},'Catat pembayaran');return}
+  o=put({k:'td',title:(/^bayar/i.test(title)?title:'Bayar '+title.charAt(0).toLowerCase()+title.slice(1))+(amt?' · '+rp(amt):''),due:p.date&&p.date>=today()?p.date:today(),time:p.time,prio:2,rep:'none',rdate:'',done:false,subs:[],note},true);msg='Pengingat bayar dibuat';edit=()=>tdSheet(items.get(o.id))}
+ else msg=kind==='ide'?'Disimpan ke daftar ide':'Disimpan ke catatan';
+ capFinish(c,kind,o?.id,o?'done':'kept');hap('confirm');render();toast(msg,edit?{label:'Ubah',fn:edit}:null)}
+function capSkip(c){if(c.id){const o=items.get(c.id);bulkDel([c.id]);toast('Diabaikan',{label:'Urungkan',fn:()=>{put(o)}})}else{const st=settings();put({...st,capSeen:[...(st.capSeen||[]),c.mid].slice(-800)});toast('Saran disembunyikan')}}
+function capKind(c,k){if(c.id)put({...items.get(c.id),kind:k,p:1});else{capOver[c.mid]=k;render()}hap('tick')}
+
+/* ---- draft balasan (hanya disiapkan, tidak pernah dikirim) ---- */
+function honor(c,m){const nm=c.group?m.from:c.chat,mm=String(nm||'').match(/^(pak|bu|bapak|ibu|prof|dr|mas|mbak|kak|bang)\b\.?/i);if(!mm)return'';return{pak:'Pak',bapak:'Pak',prof:'Prof',dr:'Pak',bu:'Bu',ibu:'Bu',mas:'Mas',mbak:'Mbak',kak:'Kak',bang:'Bang'}[mm[1].toLowerCase()]}
+function draftsFor(c,m){const t=m.text||'',L=t.toLowerCase(),h=honor(c,m),fam=!c.group&&/^(ibu|bapak|mama|mamah|papa|papah|ayah|bunda|umi|abi|mami|papi|ibuk|bapak ?ku|ibu ?ku)$/i.test(String(c.chat).trim()),F=!fam&&['Pak','Bu','Prof'].includes(h),I=F?'saya':'aku',Ic=F?'Saya':'Aku',sf=h?', '+h:'',ok=F?'Baik':'Oke',p=parseLife(t.slice(0,400),dstr(new Date(m.ts))),out=[];let intent='umum';
+ const hr=new Date().getHours(),later=hr<11?'siang':hr<15?'sore':hr<19?'malam':'besok',nanti=later==='besok'?'besok':'nanti '+later;
+ if(/\b(makasih|terima ?kasih|thanks|thank you|thx|tengkyu|matur nuwun|suwun)\b/.test(L)&&!QRE.test(t)){intent='terima';out.push(`Sama-sama${sf}!`,`${ok}${sf}, sama-sama.`)}
+ else if(p.amt&&/(transfer|\btf\b|bayar|patungan|\bkas\b|iuran|ganti|utang|hutang|pinjam|kirim)/.test(L)){intent='uang';const a=rp(p.amt);out.push(F?`Baik${sf}, saya transfer ${a} hari ini.`:`Oke, aku transfer ${a} sekarang ya.`,F?`Baik${sf}, ${nanti} saya transfer ${a}.`:`Siap, ${nanti} aku transfer ${a}.`,`Boleh minta nomor rekeningnya${sf}?`)}
+ else if((p.time||p.date)&&!p.past&&(INRE.test(t)||/(rapat|meeting|bimbingan|kelas|acara|hadir|bisa|ketemu|jadwal|kosong)/.test(L))){intent='jadwal';const day=p.date||today(),when=dRel(day).toLowerCase()+(p.time?' jam '+hhmm(p.time):''),evs=eventsOn(day);
+  const busy=p.time?evs.filter(x=>x.time&&!x.allDay).find(x=>{const[s,e]=spanOf(x),a=toMin(p.time);return a<e&&a+60>s}):null;
+  if(busy){const fr=day>=today()?freeSlots(day):[],fs=fr.find(([a])=>a>=toMin(p.time))||fr[0];out.push(`Maaf${sf}, ${when} ${I} ada ${busy.title}.${fs?` Kalau jam ${fromMin(fs[0])} bisa${F?'kah':''}?`:''}`,`${Ic} usahakan ya${sf}, tapi ${when} ${I} ada ${busy.title}.`)}
+  else if(p.time)out.push(F?`Baik${sf}, saya bisa hadir ${when}.`:`Bisa, ${when} aku kosong. Aku datang ya.`,F?`Siap${sf}, ${when} saya kosong.`:`Oke, ${when} ya. Sampai ketemu!`);
+  else{const ev=evs.find(x=>x.time&&!x.allDay);out.push(ev?`${when.charAt(0).toUpperCase()+when.slice(1)} ${I} ada ${ev.title} jam ${hhmm(ev.time)}. Jamnya berapa${sf}?`:`Bisa${sf}, ${when} ${I} kosong. Jamnya berapa?`)}
+  out.push(`${Ic} cek jadwal dulu ya${sf}, nanti ${I} kabari.`)}
+ else if(/(progres|progress|sampai mana|sejauh mana|udah selesai|sudah selesai|udah beres|sudah beres|udah dikerjain|sudah dikerjakan|gimana (tugas|laporan|revisi|skripsi|draft|drafnya|kabar))/.test(L)){intent='progres';const ws=new Set(ctok(t));let best=null,bs=0;all('td').forEach(x=>{const s=ctok(x.title).filter(w=>ws.has(w)).length;if(s>bs){bs=s;best=x}});
+  if(best&&best.done)out.push(`Sudah selesai${sf}, ${nanti} ${I} kirim.`);else if(best){const subs=best.subs||[],sd=subs.filter(s=>s.d).length;out.push(`Masih ${I} kerjakan${sf}${subs.length?`, sudah ${sd} dari ${subs.length} bagian`:''}.${best.due?` Targetnya selesai ${dRel(best.due).toLowerCase()}.`:''}`)}
+  if(RQRE.test(t))out.push(`Siap${sf}, ${I} kirim ${p.date&&p.date>=today()?'sebelum '+dRel(p.date).toLowerCase():nanti}.`);out.push(`Masih ${I} kerjakan${sf}, nanti ${I} kabari progresnya.`,`Sudah hampir selesai${sf}, ${nanti} ${I} kirim.`)}
+ else if(RQRE.test(t)){intent='minta';out.push(F?`Baik${sf}, segera saya kerjakan.`:`Siap, aku kerjakan.`,F?`Baik${sf}, ${nanti} saya kirim.`:`Oke, ${nanti} aku kirim ya.`,`Maaf${sf}, ${I} baru bisa ${nanti}.`)}
+ else if(/\b(dimana|di mana|lagi apa|posisi|udah sampai|sudah sampai|otw)\b/.test(L)){intent='posisi';const nm=nowMin(),cur=eventsOn(today()).find(x=>x.time&&!x.allDay&&spanOf(x)[0]<=nm&&spanOf(x)[1]>nm);if(cur)out.push(`Lagi ${cur.title}${cur.loc?' di '+cur.loc:''}${sf}, selesai jam ${fromMin(spanOf(cur)[1])}.`);out.push(`Lagi di jalan${sf}, sebentar ya.`,`Sudah dekat${sf}.`)}
+ else if(QRE.test(t)){intent='tanya';out.push(F?`Iya${sf}.`:`Iya, bisa.`,`Belum${sf}, nanti ${I} kabari ya.`,`${Ic} cek dulu ya${sf}.`)}
+ else out.push(F?`Baik${sf}, terima kasih informasinya.`:`Oke, noted.`,`Siap${sf}, nanti ${I} kabari ya.`);
+ const hist=(settings().replyHist||{})[intent]||{},mine=Object.entries(hist).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(x=>!out.includes(x)).slice(0,2);
+ return{intent,list:[...mine,...out].slice(0,4),mine:mine.length}}
+let draftCtx=null;
+function draftSheet(key,mid){const c=chatGroups(0,true).find(x=>x.key===key),m=c&&c.msgs.find(x=>x.id===mid);if(!m){toast('Pesannya sudah tidak tersimpan');return}const d=draftsFor(c,m);draftCtx={key,c,m,intent:d.intent};
+ openInfo('Draft balasan',`<p class="xs mut" style="margin:0 0 4px">${esc(c.chat)}${c.group?' · '+esc(m.from):''} · ${timeAgo(m.ts)}</p><div class="quote">${esc(clip(m.text,500))}</div>
+ <p class="qlbl">Pilih draft, lalu ubah seperlunya</p><div class="drafts">${d.list.map((x,i)=>`<button type="button" data-a="dr-pick" data-i="${i}">${i<d.mine?'<span class="tag g" style="margin-right:6px">sering kamu pakai</span>':''}${esc(x)}</button>`).join('')}</div>
+ <label class="f"><span>Balasanmu</span><textarea id="dr_text" rows="3">${esc(d.list[0]||'')}</textarea></label>
+ <div style="display:grid;gap:8px"><button class="btn em" data-a="dr-open">Salin & buka chat</button><button class="btn ghost" data-a="dr-copy">Salin saja</button></div>
+ <p class="note">Draft tidak pernah dikirim otomatis. Kamu yang menempel dan mengirimnya sendiri di ${esc(APPN[c.app]||'aplikasi chat')}.</p>`);draftCtx.list=d.list}
+function draftUse(open){const t=$('#dr_text')?.value.trim();if(!t||!draftCtx)return;try{AN&&AN.copy(t)}catch(e){}const st=settings(),h={...(st.replyHist||{})},b={...(h[draftCtx.intent]||{})};b[t]=(b[t]||0)+1;h[draftCtx.intent]=Object.fromEntries(Object.entries(b).sort((x,y)=>y[1]-x[1]).slice(0,15));
+ const rep={...(st.replied||{})};if(open)rep[draftCtx.key]=Date.now();put({...st,replyHist:h,replied:rep},true);if(open&&AN)AN.openChat(draftCtx.key,draftCtx.c.pkg||'');closeSheet();render();toast(open?'Tersalin. Tempel di kolom chat lalu kirim.':'Balasan tersalin')}
+function setChatList(field,key,on){const st=settings(),s=new Set(st[field]||[]);on?s.add(key):s.delete(key);put({...st,[field]:[...s]},true)}
+function markReplied(key){const st=settings();put({...st,replied:{...(st.replied||{}),[key]:Date.now()}},true);render();toast('Ditandai sudah dibalas')}
+
+/* ---- ekspor chat WhatsApp (.txt) ---- */
+const EXRE=/^\u200e?\[?(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4}),?\s+(\d{1,2})[.:](\d{2})(?:[.:]\d{2})?(?:\s?[AP]M)?\]?\s*(?:-|–)?\s*([^:]{1,60}?):\s(.*)$/i;
+const isWaExport=t=>String(t||'').split(/\r?\n/).slice(0,12).filter(l=>EXRE.test(l)).length>=2;
+function parseExport(text){const out=[],me=meRe();String(text||'').split(/\r?\n/).forEach(l=>{const m=l.match(EXRE);if(m){let y=+m[3];if(y<100)y+=2000;let a=+m[1],b=+m[2];if(b>12&&a<=12)[a,b]=[b,a];const from=m[6].replace(/[\u200e\u202a-\u202e]/g,'').trim();out.push({id:'x'+out.length,from:me&&me.test(from)?'me':from,text:m[7],ts:new Date(y,b-1,a,+m[4],+m[5]).getTime()})}else if(out.length&&l.trim())out[out.length-1].text+='\n'+l});return out.filter(m=>!/^<(media|lampiran)/i.test(m.text.trim())&&!/(dihapus|was deleted)$/i.test(m.text.trim()))}
+function exportName(n,s){const x=String(n||s||'').replace(/\.(txt|zip)$/i,'').replace(/^(chat whatsapp dengan|whatsapp chat with|whatsapp chat -|chat whatsapp -|obrolan whatsapp dengan)\s*/i,'').trim();return x||'Chat WhatsApp'}
+let expChat=null;
+function exportSheet(name,msgs){const last=msgs.length?msgs[msgs.length-1].ts:Date.now(),rec=msgs.filter(m=>m.ts>=last-14*864e5),ppl={};msgs.forEach(m=>{if(m.from!=='me')ppl[m.from]=(ppl[m.from]||0)+1});const np=Object.keys(ppl).length;
+ const c={key:'exp',app:'wa',chat:name,group:np>1,msgs:rec,pkg:''},r=keyMsgs(c,Math.min(7,Math.max(2,Math.ceil(rec.length/12))),400),td=today();
+ const sug=rec.filter(m=>m.from!=='me'&&(DTRE.test(m.text)||AMRE.test(m.text))).map(m=>{const base=dstr(new Date(m.ts)),q=classifyCap(m.text,base);return{mid:'exp:'+m.id,text:m.text,src:'wa',from:m.from,chat:name,ts:m.ts,base,kind:q.kind,p:q.p,score:q.score,d:q.parsed.date}}).filter(x=>['tugas','janji','tagihan'].includes(x.kind)&&(x.score>=2||x.score>=1.2&&x.p>.6)&&(!x.d||x.d>=td)).slice(-6);
+ lastSug=lastSug.filter(x=>!String(x.mid).startsWith('exp:')).concat(sug);
+ const d0=dstr(new Date(msgs[0].ts)),d1=dstr(new Date(last));expChat={name,key:r.key,d0,d1};
+ openInfo('Ringkasan chat',`<p class="sm" style="margin:0"><b>${esc(name)}</b></p><p class="xs mut" style="margin:2px 0 12px">${msgs.length} pesan · ${+d0.slice(8)} ${MON[+d0.slice(5,7)-1]} ${d0.slice(0,4)} – ${+d1.slice(8)} ${MON[+d1.slice(5,7)-1]} ${d1.slice(0,4)}${np?' · '+np+' orang':''}</p>
+ <p class="qlbl">Inti obrolan 2 minggu terakhir</p><ul class="keyl">${r.key.map(m=>`<li>${m.from==='me'?'<b>Kamu:</b> ':np>1?`<b>${esc(firstName(m.from))}:</b> `:''}${esc(clip(m.text,220))} <span class="xs mut">${+dstr(new Date(m.ts)).slice(8)} ${MON[new Date(m.ts).getMonth()]}</span></li>`).join('')||'<li>Belum ada pesan yang cukup panjang untuk diringkas.</li>'}</ul>
+ ${r.topics.length?`<p class="xs mut">Topik: ${r.topics.map(esc).join(', ')}</p>`:''}
+ ${sug.length?`<p class="qlbl" style="margin-top:14px">Yang bisa ditindaklanjuti</p>${sug.map(capCard).join('')}`:''}
+ <div style="display:grid;gap:8px;margin-top:14px"><button class="btn" data-a="exp-save">Simpan ringkasan ke Catatan</button></div><p class="note">Isi chat hanya dibaca di HP ini dan tidak disimpan, kecuali ringkasan yang kamu simpan.</p>`)}
+
+/* ---- tampilan ---- */
+function micBtn(id){if(voiceOK===null){try{voiceOK=!!(AN&&AN.canVoice&&AN.canVoice())}catch(e){voiceOK=false}}return voiceOK?`<button type="button" class="mic" data-a="mic" data-t="${id}" aria-label="Ucapkan">${svg(IC2.mic)}</button>`:''}
+function capCard(c){const k=c.kind||'info',K=CAPK[k]||CAPK.info,p=parseLife(String(c.text).slice(0,400),c.base),ref=c.id?'id':'mid',rid=esc(c.id||c.mid),title=shortTitle(c.text,p),amt=k==='tagihan'?capAmt(c,p):0;
+ const what=k==='tugas'?`Jadi tugas: <b>${esc(title)}</b>${p.date?' · '+dRel(p.date).toLowerCase():''}${p.time?' '+hhmm(p.time):''}`:k==='janji'?`Masuk jadwal: <b>${esc(title)}</b> · ${dRel(p.date||today()).toLowerCase()}${p.time?' '+hhmm(p.time):', seharian'}`:k==='tagihan'?`Tagihan: <b>${esc(title)}</b>${amt?' · '+fmt(amt):''}`:k==='info'?'Simpan sebagai info penting':'Simpan ke daftar ide';
+ const src=c.chat?esc(APPN[c.src]||SRCN[c.src]||'')+' · '+esc(c.chat)+(c.from&&c.from!==c.chat?' · '+esc(firstName(c.from)):''):esc(SRCN[c.src]||'Catatan');
+ const prim={tugas:'Jadikan tugas',janji:'Masukkan jadwal',tagihan:'Ingatkan bayar',info:'Simpan',ide:'Simpan'}[k];
+ return`<div class="cap" style="--c:${K[1]}"><div class="caph"><span class="capk">${svg(K[2])}${K[0]}</span>${c.p&&c.p<.55?'<span class="xs mut">tebakan</span>':''}<span class="xs mut src">${src}${c.ts?' · '+timeAgo(N(c.ts)):''}</span></div><p class="capt">${esc(String(c.text).slice(0,600))}</p><p class="sm" style="margin:6px 0 8px">${what}</p>
+ <div class="chips capks"><span class="xs mut" style="align-self:center">Bukan? ubah ke</span>${CKS.filter(x=>x!==k).map(x=>`<button class="chip sm" data-a="cap-kind" data-${ref}="${rid}" data-k="${x}">${CAPK[x][0]}</button>`).join('')}</div>
+ <div class="acts"><button class="btn em sm" data-a="cap-do" data-${ref}="${rid}">${prim}</button>${k==='tagihan'?`<button class="btn ghost sm" data-a="cap-paid" data-${ref}="${rid}">Sudah dibayar</button>`:''}<button class="btn ghost sm" data-a="cap-no" data-${ref}="${rid}">Abaikan</button></div></div>`}
+function vInboxTab(){const caps=capNew(),sug=chatSuggest(),pend=pendingAll();
+ const seg=`<div class="seg2">${[['tangkap','Tangkapan',caps.length+sug.length,'g'],['chat','Chat',pend.length,'p'],['catatan','Catatan',0,'']].map(([k,l,n,c])=>`<button class="${inbSub===k?'on':''}" data-a="ib-${k}">${l}${n?` <span class="tag ${c}">${n}</span>`:''}</button>`).join('')}</div>`;
+ return`<h1>Inbox</h1>${seg}${inbSub==='chat'?vChats(pend):inbSub==='catatan'?vNotes():vCaptures(caps,sug)}`}
+function vCaptures(caps,sug){return`<section class="card"><div class="quick" style="margin:0">${svg(IC_.spark)}<input id="cap_in" placeholder="Tangkap apa saja, putuskan nanti" autocomplete="off" enterkeyhint="done" aria-label="Tangkap cepat">${micBtn('cap_in')}</div><p class="qhint" style="margin:6px 2px 0">Tekan Enter. Jenisnya ditebak otomatis. Dari aplikasi lain, pakai menu <b>Bagikan → Hidupku</b> untuk teks, screenshot, PDF, atau ekspor chat WhatsApp.</p></section>
+ ${caps.length?`<section class="card" style="margin-top:14px"><div class="hd"><h2>Tangkapan baru</h2><span class="tag">${caps.length}</span></div>${caps.slice(0,30).map(capCard).join('')}</section>`:''}
+ ${sug.length?`<section class="card" style="margin-top:14px"><div class="hd"><h2>Saran dari chat</h2><span class="tag">${sug.length}</span></div><p class="xs mut" style="margin:-4px 0 4px">Pesan yang menyebut jadwal, tugas, atau uang. Belum ada yang disimpan sampai kamu memilih.</p>${sug.slice(0,15).map(capCard).join('')}</section>`:''}
+ ${!caps.length&&!sug.length?`<div class="empty" style="margin-top:14px"><b>Inbox bersih</b>Semua yang masuk sudah diproses. ${chatOn()?'Saran dari chat akan muncul di sini.':'Aktifkan baca chat di tab Chat supaya saran dari WhatsApp muncul di sini.'}</div>`:''}`}
+function chatSetup(){let na=false;try{na=AN.notifAccess()}catch(e){}return`<section class="card"><div class="ai-chip">${svg(IC2.chat)}Ringkasan chat</div><h2 style="margin:10px 0 6px">Ringkas WhatsApp tanpa membuka satu per satu</h2>
+ <p class="sm mut" style="margin:0 0 10px">Hidupku membaca pesan yang muncul di notifikasi (WhatsApp, Telegram, email), lalu menyusun ringkasan per chat, daftar yang perlu dibalas, dan saran agenda. Semua diproses di HP ini tanpa internet.</p>
+ <ul class="sm" style="margin:0 0 12px;padding-left:18px"><li>Pesan disimpan maksimal 7 hari (bisa diubah), lalu terhapus otomatis.</li><li>Chat yang dibisukan, dan pesan yang kamu baca di perangkat lain sebelum notifikasinya muncul, tidak ikut terbaca.</li><li>Tidak ada pesan yang dikirim otomatis.</li></ul>
+ <div style="display:grid;gap:8px">${na?'':'<button class="btn ghost" data-a="notif-access">1. Izinkan akses notifikasi</button>'}<button class="btn em" data-a="chat-enable">${na?'':'2. '}Aktifkan ringkasan chat</button><button class="btn ghost" data-a="wa-test">Tes WhatsApp (Folder Aman)</button></div></section>`}
+function vChats(pend){if(!AN)return'<div class="empty"><b>Hanya di aplikasi Android</b>Ringkasan chat membaca notifikasi di HP.</div>';if(!chatOn())return chatSetup();
+ const drafts=new Set(settings().drafts||[]),gs=chatGroups(dayStart(chatWin)).filter(c=>c.msgs.length).map(c=>({c,i:chatInfo(c)})).sort((a,b)=>(!!b.i.pend-!!a.i.pend)||(b.i.mention-a.i.mention)||(b.i.best*Math.log(2+b.c.msgs.length)-a.i.best*Math.log(2+a.c.msgs.length)));
+ const pendH=pend.length?`<section class="card"><div class="hd"><h2>Perlu dibalas</h2><span class="tag p">${pend.length}</span></div>${pend.slice(0,10).map(({c,m})=>`<div class="cap" style="--c:#e2474c"><div class="caph"><b class="cn">${esc(c.chat)}</b><span class="xs mut src">${APPN[c.app]} · ${timeAgo(m.ts)}</span></div><p class="capt">${c.group?`<b>${esc(firstName(m.from))}:</b> `:''}${esc(clip(m.text,300))}</p>
+  <div class="acts" style="margin-top:8px">${drafts.has(c.key)?`<button class="btn em sm" data-a="draft" data-k="${esc(c.key)}" data-mid="${esc(m.id)}">Siapkan balasan</button>`:`<button class="btn ghost sm" data-a="draft-on" data-k="${esc(c.key)}" data-mid="${esc(m.id)}">Aktifkan draft</button>`}<button class="btn ghost sm" data-a="chat-open" data-k="${esc(c.key)}">Buka chat</button><button class="btn ghost sm" data-a="replied" data-k="${esc(c.key)}">Sudah dibalas</button></div></div>`).join('')}</section>`:'';
+ const win=`<div class="chips" style="margin:16px 0 4px">${[[1,'Hari ini'],[2,'Sejak kemarin'],[7,'7 hari']].map(([n,l])=>`<button class="chip ${chatWin===n?'on':''}" data-a="cw" data-n="${n}">${l}</button>`).join('')}</div>`;
+ const list=gs.length?gs.slice(0,40).map(({c,i})=>`<article class="chatc" data-a="chat-view" data-k="${esc(c.key)}"><div class="caph"><span class="capk" style="--c:${APPC[c.app]||'#64748b'}">${APPN[c.app]||c.app}</span><b class="cn">${esc(c.chat)}</b><span class="xs mut">${c.msgs.length} pesan</span></div>
+  <ul class="keyl">${i.key.map(m=>`<li>${m.from==='me'?'<b>Kamu:</b> ':c.group?`<b>${esc(firstName(m.from))}:</b> `:''}${esc(clip(m.text,170))}</li>`).join('')||`<li>${esc(clip(c.msgs[c.msgs.length-1].text,120))}</li>`}</ul>
+  <div class="chips" style="margin-top:8px">${i.pend?'<span class="tag p">perlu dibalas</span>':''}${i.mention?'<span class="tag y">menyebut kamu</span>':''}${c.group&&i.people?`<span class="tag">${i.people} orang</span>`:''}${i.topics.length?`<span class="tag">${i.topics.map(esc).join(' · ')}</span>`:''}<span class="xs mut" style="margin-left:auto;align-self:center">${timeAgo(i.last)}</span></div></article>`).join(''):`<div class="empty" style="margin-top:10px"><b>Belum ada pesan ${chatWin===1?'hari ini':'di rentang ini'}</b>Pesan baru dari notifikasi akan diringkas di sini. Belum ada yang masuk? Coba <a href="#" data-a="wa-test">Tes WhatsApp</a>.</div>`;
+ return`${pendH}${win}${list}<p class="note">Butuh riwayat lengkap satu chat? Di WhatsApp: buka chat → ⋮ → Lainnya → Ekspor chat → Tanpa media → pilih Hidupku. ${!meRe()?'Isi nama panggilanmu di Pengaturan supaya pesan grup yang menyebutmu terdeteksi.':''}</p>`}
+function chatSheet(key){const c=chatGroups(0,true).find(x=>x.key===key);if(!c){toast('Pesan chat ini sudah terhapus');return}const r=keyMsgs({...c,msgs:c.msgs.filter(m=>m.ts>=Date.now()-7*864e5)},5),pend=pendingReply(c),st=settings(),drafts=new Set(st.drafts||[]),muted=(st.chatMute||[]).includes(key);
+ const sug=chatSuggest(7).filter(x=>x.key===key);
+ openInfo(c.chat,`<p class="xs mut" style="margin:0 0 10px">${APPN[c.app]} · ${c.msgs.length} pesan tersimpan${c.group?' · grup':''}</p>
+ ${pend?`<div class="quote">${c.group?`<b>${esc(firstName(pend.from))}:</b> `:''}${esc(clip(pend.text,300))}</div><div class="acts" style="margin:0 0 12px">${drafts.has(key)?`<button class="btn em sm" data-a="draft" data-k="${esc(key)}" data-mid="${esc(pend.id)}">Siapkan balasan</button>`:''}<button class="btn ghost sm" data-a="replied" data-k="${esc(key)}">Sudah dibalas</button></div>`:''}
+ <p class="qlbl">Inti obrolan 7 hari terakhir</p><ul class="keyl">${r.key.map(m=>`<li>${m.from==='me'?'<b>Kamu:</b> ':c.group?`<b>${esc(firstName(m.from))}:</b> `:''}${esc(clip(m.text,220))} <span class="xs mut">${timeAgo(m.ts)}</span></li>`).join('')||'<li>Belum cukup pesan untuk diringkas.</li>'}</ul>
+ ${sug.length?`<p class="qlbl" style="margin-top:14px">Yang bisa ditindaklanjuti</p>${sug.map(capCard).join('')}`:''}
+ <p class="qlbl" style="margin-top:14px">Pesan terbaru</p><div class="msgs">${c.msgs.slice(-40).map(m=>`<p class="${m.from==='me'?'me':''}">${m.from!=='me'&&c.group?`<b>${esc(firstName(m.from))}:</b> `:''}${esc(m.text)} <span class="xs mut">${timeAgo(m.ts)}</span></p>`).join('')}</div>
+ ${c.app!=='mail'?`<label class="chkl" style="margin:14px 0 4px"><input type="checkbox" id="cs_draft" data-k="${esc(key)}" ${drafts.has(key)?'checked':''}>Siapkan draft balasan untuk chat ini</label>`:''}
+ <label class="chkl" style="margin:8px 0"><input type="checkbox" id="cs_mute" data-k="${esc(key)}" ${muted?'checked':''}>Jangan tampilkan chat ini di ringkasan</label>
+ <div class="acts" style="margin-top:10px"><button class="btn ghost sm" data-a="chat-open" data-k="${esc(key)}">Buka chat</button><button class="btn ghost sm" data-a="chat-del" data-k="${esc(key)}" style="color:var(--red)">Hapus pesan chat ini</button></div>`)}
+function vNotes(){const ks=all('cap').filter(c=>c.status==='kept').sort((a,b)=>N(b.ts)-N(a.ts));if(!ks.length)return`<div class="empty"><b>Belum ada catatan</b>Tangkapan berjenis info penting atau ide yang kamu simpan akan terkumpul di sini.</div>`;
+ return['info','ide'].map(k=>{const a=ks.filter(c=>c.kind===k);if(!a.length)return'';return`<section class="card" style="margin-bottom:14px"><div class="hd"><h2>${CAPK[k][0]}</h2><span class="tag">${a.length}</span></div>${a.map(c=>`<div class="cap" style="--c:${CAPK[k][1]}"><p class="capt" style="-webkit-line-clamp:8">${esc(c.text)}</p><p class="xs mut" style="margin:6px 0">${c.chat?esc(c.chat)+' · ':''}${esc(SRCN[c.src]||'')} · ${timeAgo(N(c.ts))}</p><div class="acts"><button class="btn ghost sm" data-a="note-task" data-id="${esc(c.id)}">Jadikan tugas</button><button class="btn ghost sm" data-a="note-copy" data-id="${esc(c.id)}">Salin</button><button class="btn ghost sm" data-a="note-del" data-id="${esc(c.id)}">Hapus</button></div></div>`).join('')}</section>`}).join('')}
+function vBrief(){const pend=pendingAll(),caps=capNew(),sug=chatSuggest();let hi=null;
+ if(chatOn()){chatGroups(dayStart(1)).forEach(c=>{const i=chatInfo(c);i.key.forEach(m=>{if(m.from==='me')return;const s=i.best*(IMPRE.test(m.text)||DTRE.test(m.text)?1.5:1);if(!hi||s>hi.s)hi={s,c,m}})})}
+ if(!pend.length&&!caps.length&&!sug.length&&!hi)return'';
+ const row=(col,ic,b,sub,act)=>`<div class="brow2" data-a="${act}"><i style="--c:${col}">${svg(ic)}</i><div><b>${b}</b>${sub?`<span>${sub}</span>`:''}</div></div>`;
+ return`<section class="card"><div class="hd" style="margin-bottom:4px"><h2>Inbox</h2><a class="btn ghost sm" href="#inbox">Buka</a></div>
+ ${pend.length?row('#e2474c',IC2.chat,pend.length+' chat perlu dibalas',esc(pend.slice(0,3).map(x=>x.c.chat).join(', ')),'go-chat'):''}
+ ${sug.length?row('#0d9488',IC_.cal,sug.length+' saran dari chat',esc(shortTitle(sug[0].text,parseLife(sug[0].text,sug[0].base))),'go-cap'):''}
+ ${caps.length?row('#3561f0',IC2.inbox,caps.length+' tangkapan belum diproses',esc(clip(caps[0].text,60)),'go-cap'):''}
+ ${hi?row('#c27c00',IC2.star,'Sorotan · '+esc(hi.c.chat),esc((hi.c.group?firstName(hi.m.from)+': ':'')+clip(hi.m.text,90)),'chat-view" data-k="'+esc(hi.c.key)):''}</section>`}
+function waTest(){let d={},na=false;try{d=JSON.parse(AN.chatDiag()||'{}');na=AN.notifAccess()}catch(e){}const w=d.wa||{},on=chatOn();let st,body;
+ if(!na){st=['','Akses notifikasi belum diizinkan'];body='<p class="sm">Hidupku perlu akses notifikasi untuk membaca pesan WhatsApp.</p><button class="btn em" data-a="notif-access" style="width:100%">Izinkan akses notifikasi</button>'}
+ else if(!w.ts){st=['','Belum ada notifikasi WhatsApp yang terbaca'];body=`<ol class="sm" style="padding-left:18px;margin:0 0 12px"><li>Minta teman mengirim pesan WhatsApp ke kamu.</li><li>Jangan buka chatnya dulu. Tunggu notifikasinya muncul.</li><li>Kembali ke sini dan ketuk <b>Cek lagi</b>.</li></ol><p class="note">Pastikan notifikasi WhatsApp di Folder Aman tidak dimatikan.</p>`}
+ else if(w.hid){st=['','Notifikasi masuk, tapi isinya disembunyikan'];body=`<p class="sm">Hidupku melihat notifikasi WhatsApp${w.other?' dari Folder Aman':''} (${timeAgo(w.ts)}), tetapi isi pesannya disembunyikan.</p><p class="sm"><b>Cara memperbaiki:</b> buka Folder Aman → ⋮ → Pengaturan → Notifikasi dan data, lalu nyalakan opsi untuk menampilkan isi notifikasi. Setelah itu kirim pesan percobaan lagi.</p>`}
+ else{st=['ok','Berhasil, isi pesan WhatsApp terbaca'];body=`<p class="sm">Notifikasi terakhir terbaca ${timeAgo(w.ts)}${w.other?', dari <b>Folder Aman</b> (profil terpisah)':' dari profil utama'}.</p>${on?'<p class="sm mut">Ringkasan chat sudah aktif.</p>':'<button class="btn em" data-a="chat-enable" style="width:100%">Aktifkan ringkasan chat</button>'}`}
+ openInfo('Tes WhatsApp',`<div class="st" style="border:0;padding-top:0"><b><span class="dot ${st[0]}"></span>${st[1]}</b></div>${body}<div class="acts" style="margin-top:12px"><button class="btn ghost sm" data-a="wa-test">Cek lagi</button></div><p class="note">Tes ini hanya mencatat waktu notifikasi dan apakah isinya terbaca. Isi pesan tidak disimpan sebelum ringkasan chat diaktifkan.</p>`)}
+window.onVoice=(t,err)=>{const el=voiceTo&&document.getElementById(voiceTo);if(!t){toast(err==='none'?'Pengenal suara tidak tersedia di HP ini':'Tidak ada suara yang dikenali');return}if(el){el.dataset.voice='1';el.value=(el.value.trim()?el.value.trim()+' ':'')+t;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus()}};
+window.toastMsg=m=>toast(m);
+window.onShared=()=>{let s=null;try{s=JSON.parse((AN&&AN.takeShared())||'null')}catch(e){}if(!s)return;if(s.kind==='error'){toast(s.msg||'Gagal membaca');return}const text=String(s.text||'');
+ if(s.kind==='file'||isWaExport(text)){const ms=parseExport(text);if(ms.length>=3){exportSheet(exportName(s.name,s.subject),ms);return}}
+ if(!text.trim()){toast('Tidak ada teks');return}const c=addCap((s.subject&&!text.includes(s.subject)?s.subject+'\n':'')+text.slice(0,6000),s.src||'share');inbSub='tangkap';if(tab!=='inbox')location.hash='inbox';else render();closeSheet();toast('Masuk ke Tangkapan · '+CAPK[c.kind][0])};
+
+
 /* ================= render ================= */
 let lastTab=null;
 const obs=window.ResizeObserver?new ResizeObserver(()=>{drawCum();drawSpark()}):null;
@@ -695,7 +934,8 @@ function render(){
   const h=new Date().getHours();$('#greet').textContent=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
   $('#stat').textContent=AN?'Data tersimpan di HP ini':'Mode browser: data di browser ini';
   const m=$('#main'),y=scrollY;
-  m.innerHTML=({beranda:vHome,agenda:vAgenda,transaksi:vTx,rencana:vPlan}[tab]||vHome)();
+  m.innerHTML=({beranda:vHome,agenda:vAgenda,inbox:vInboxTab,uang:vPlan}[tab]||vHome)();
+  const bn=capNew().length+pendingAll().length+chatSuggest().length,bd=$('#ibBadge');if(bd){bd.hidden=!bn;bd.textContent=bn>9?'9+':bn}
   if(lastTab!==tab){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');lastTab=tab}
   if(obs){obs.disconnect();['#cum','#spark'].forEach(s=>{const e=$(s);if(e)obs.observe(e)})}drawCum();drawSpark();
   scrollTo(0,y);
@@ -728,7 +968,7 @@ function vHome(){
   const ae=avg3('o'),ai=avg3('i'),ef=ae?T.cash/ae:0,sr=flow.i?(flow.i-flow.o)/flow.i:0,inst=all('d').filter(d=>d.dir!=='piutang'&&debtLeft(d)>0).reduce((s,d)=>s+N(d.inst),0),dr=ai?inst/ai:0;
   const ring=(v,max,good,lbl,sub,txt,inv)=>{const p=Math.max(0,Math.min(1,v/max)),C2=2*Math.PI*34,ok=inv?v<=good:v>=good,col=ok?'var(--em)':inv?(v>good*1.33?'var(--red)':'var(--amb)'):(v<good/2?'var(--red)':'var(--amb)');return`<div><div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${p*C2} ${C2}"/></svg><b>${txt}</b></div><p>${lbl}</p><span>${sub}</span></div>`};
   return`<div class="grid"><div class="col">
-  ${vSetup()}${vToday()}<section class="hero"><div class="row1"><p class="lbl">Kekayaan bersih</p><button class="eye" data-a="privacy" aria-label="${privacy?'Tampilkan':'Sembunyikan'} angka">${svg(privacy?IC_.eyeoff:IC_.eye)}</button></div>
+  ${vSetup()}${vToday()}${vBrief()}<section class="hero"><div class="row1"><p class="lbl">Kekayaan bersih</p><button class="eye" data-a="privacy" aria-label="${privacy?'Tampilkan':'Sembunyikan'} angka">${svg(privacy?IC_.eyeoff:IC_.eye)}</button></div>
    <div class="bignum">${fmt(T.nw)}</div><span class="delta ${dl<0?'down':''}">${dl>=0?'▲':'▼'} ${sfmt(Math.abs(dl))} arus kas ${MON[+tk.slice(5)-1]}</span>
    <div class="spark" id="spark"></div>
    <div class="hstats"><div><p>Kas</p><b>${sfmt(T.cash)}</b></div><div><p>Investasi</p><b>${sfmt(T.inv)}</b></div><div><p>Utang</p><b>${sfmt(T.ut)}</b></div></div></section>
@@ -799,8 +1039,8 @@ function vTx(){const wn=Object.fromEntries(all('w').map(w=>[w.id,w.name]));let t
   <div class="chips" style="margin:8px 0 4px">${txDay?`<button class="chip on" data-a="hm-clear">${+txDay.slice(8)} ${MON[+txDay.slice(5,7)-1]} ✕</button>`:''}${[['semua','Semua'],['out','Pengeluaran'],['in','Pemasukan'],['lain','Transfer & pinjam']].map(([k,l])=>`<button class="chip ${txFilter===k?'on':''}" data-a="f-${k}">${l}</button>`).join('')}</div>
   <ul class="list">${html||`<div class="empty" style="margin-top:12px"><b>Belum ada transaksi${txDay?' di tanggal ini':' di '+ymLabel(cur)}</b>Ketuk tombol + untuk menambahkan.</div>`}</ul></section>`}
 
-function vPlan(){const seg=`<div class="seg2">${[['anggaran','Anggaran'],['target','Target'],['utang','Utang'],['investasi','Investasi'],['tantangan','Tantangan']].map(([k,l])=>`<button class="${planSub===k?'on':''}" data-a="ps-${k}">${l}</button>`).join('')}</div>`;
-  return`<h1>Rencana</h1>${seg}${planSub==='target'?vGoals():planSub==='utang'?vDebt():planSub==='tantangan'?vChallenge():planSub==='investasi'?vInv().replace('<h1>Investasi</h1>',''):vBudget()}`}
+function vPlan(){const seg=`<div class="seg2">${[['transaksi','Transaksi'],['anggaran','Anggaran'],['target','Target'],['utang','Utang'],['investasi','Investasi'],['tantangan','Tantangan']].map(([k,l])=>`<button class="${planSub===k?'on':''}" data-a="ps-${k}">${l}</button>`).join('')}</div>`;
+  return`<h1>Uang</h1>${seg}${planSub==='transaksi'?vTx().replace('<h1>Transaksi</h1>',''):planSub==='target'?vGoals():planSub==='utang'?vDebt():planSub==='tantangan'?vChallenge():planSub==='investasi'?vInv().replace('<h1>Investasi</h1>',''):vBudget()}`}
 function vBudget(){const sp=spentBy(cur),bs=all('b'),tb=bs.reduce((s,b)=>s+N(b.limit),0),ts=bs.reduce((s,b)=>s+(sp[b.cat]||0),0),isNow=cur===ym(today());
   const rows=bs.sort((a,b)=>(sp[b.cat]||0)/N(b.limit||1)-(sp[a.cat]||0)/N(a.limit||1)).map(b=>{const s=sp[b.cat]||0,p=N(b.limit)?s/N(b.limit):0,e=isNow?catForecast(b.cat):0,ep=N(b.limit)?e/N(b.limit):0;
    return`<div class="brow" data-e="${esc(b.id)}">${ci(b.cat,'out',1)}<b class="sm">${esc(b.cat)}</b><span class="num sm"><b>${sfmt(s)}</b> <span class="mut">/ ${sfmt(N(b.limit))}</span></span><div class="bar pred"><i class="${p>1?'over':p>=.8?'warn':''}" style="width:${Math.min(100,p*100)}%"></i>${isNow&&ep>p+.02?`<u style="left:${Math.min(99,ep*100)}%"></u>`:''}</div><span class="xs ${ep>1.05?'neg':'mut'}">${p>1?'Lewat '+fmt(s-N(b.limit)):'Sisa '+fmt(N(b.limit)-s)}${isNow&&e?` · prakiraan akhir bulan ${sfmt(e)}`:''}</span></div>`}).join('');
@@ -945,6 +1185,11 @@ function settingsSheet(){const n=all('t').length,demo=[...items.values()].some(o
   ${sw('pf_tx',p.txNotif!==false,'Beri tahu saat transaksi tercatat otomatis')}${sw('pf_al',p.alerts!==false,'Peringatan jatah harian & anggaran')}${sw('pf_auto',!!st.autoSave,'Simpan transaksi dari notifikasi tanpa konfirmasi')}
   <div class="acts"><button class="btn ghost sm" data-a="pf-test">Coba notifikasi</button></div>
   <h4>Agenda</h4>${sw('pf_ag',p.agendaOn!==false,'Pengingat acara & tugas (sesuai pengaturan tiap acara)')}${calEnabled||(AN.calPermission&&AN.calPermission())?sw('pf_cal',p.calOn!==false,'Tampilkan jadwal dari Google Calendar / kalender HP'):`<div class="st"><b><span class="dot"></span>Google Calendar</b><button class="btn em sm" data-a="cal-perm">Hubungkan</button><p>Jadwal di kalender HP ikut tampil di Agenda dan ringkasan harian. Hanya dibaca, tanpa internet.</p></div>`}
+  <h4>Chat & tangkapan</h4>${sw('pf_chat',!!p.chatOn,'Ringkas chat WhatsApp, Telegram & email dari notifikasi')}
+  <div class="srow"><span class="sm">Simpan pesan chat selama</span><select id="pf_cdays">${[3,7,14,30].map(d=>`<option value="${d}" ${N(p.chatDays||7)===d?'selected':''}>${d} hari</option>`).join('')}</select></div>
+  <label class="f" style="margin-top:10px"><span>Nama panggilanmu (pisahkan dengan koma)</span><input id="pf_me" value="${esc(st.meNames||'')}" placeholder="Contoh: Andi, Ndi" autocomplete="off"></label>
+  <p class="note" style="margin-top:-6px">Untuk mengenali pesan grup yang menyebut atau bertanya ke kamu. Draft balasan hanya disiapkan untuk chat yang kamu pilih${(st.drafts||[]).length?` (sekarang ${st.drafts.length} chat)`:''}.</p>
+  <div class="acts"><button class="btn ghost sm" data-a="wa-test">Tes WhatsApp</button>${(st.chatMute||[]).length?`<button class="btn ghost sm" data-a="unmute">Tampilkan lagi ${st.chatMute.length} chat tersembunyi</button>`:''}</div>
   <h4>Keamanan</h4>${AN.canLock()?sw('pf_lock',!!p.lock,'Kunci dengan sidik jari / PIN HP'):'<p class="sm mut">Atur sidik jari atau PIN di pengaturan HP untuk bisa mengunci aplikasi.</p>'}`}
  else bg='<p class="sm mut">Pengingat, catat otomatis, scan struk, dan kunci tersedia di aplikasi Android.</p>';
  openInfo('Pengaturan',`<h4 style="margin-top:0">Tema</h4><div class="tseg">${[['auto','Ikuti HP'],['light','Terang'],['dark','Gelap']].map(([k,l])=>`<button class="${tm===k?'on':''}" data-a="theme" data-m="${k}">${l}</button>`).join('')}</div>
@@ -984,6 +1229,29 @@ document.addEventListener('click',e=>{
   else if(act.startsWith('ps-')){planSub=act.slice(3);render()}
   else if(act==='hm'){txDay=txDay===a.dataset.d?null:a.dataset.d;render()}else if(act==='hm-clear'){txDay=null;render()}
   else if(act==='new-any')anySheet();
+  else if(act.startsWith('ib-')){inbSub=act.slice(3);hap('tick');render()}
+  else if(act==='cap-do'||act==='cap-paid'||act==='cap-no'){const c=capFind(a);if(!c)return;const inS=!!a.closest('#sheet');if(inS&&act!=='cap-paid')a.closest('.cap')?.remove();if(act==='cap-no')capSkip(c);else capDo(c,c.kind,act==='cap-paid')}
+  else if(act==='cap-kind'){const c=capFind(a);if(!c)return;if(a.closest('#sheet')){if(c.mid){capOver[c.mid]=a.dataset.k;const s=lastSug.find(x=>x.mid===c.mid);if(s)s.kind=a.dataset.k}const el=a.closest('.cap');if(el)el.outerHTML=capCard({...c,kind:a.dataset.k});hap('tick')}else capKind(c,a.dataset.k)}
+  else if(act==='u-cap'){const v=$('#u_text')?.value.trim();if(!v)return;const c=addCap(v,'manual');closeSheet();toast('Masuk ke Tangkapan · '+CAPK[c.kind][0],{label:'Lihat',fn:()=>{inbSub='tangkap';location.hash='inbox'}})}
+  else if(act==='mic'){voiceTo=a.dataset.t;if(AN&&AN.voice)AN.voice()}
+  else if(act==='wa-test')waTest();
+  else if(act==='chat-enable'){if(!AN)return;AN.setPrefs(JSON.stringify({...prefs(),chatOn:true}));loadChats();let na=false;try{na=AN.notifAccess()}catch(e){}closeSheet();render();if(!na){toast('Izinkan akses notifikasi untuk Hidupku');AN.openNotifAccess()}else toast('Ringkasan chat aktif. Pesan baru akan mulai terkumpul.')}
+  else if(act==='unmute'){setSet({chatMute:[]});toast('Semua chat tampil lagi');settingsSheet()}
+  else if(act==='draft')draftSheet(a.dataset.k,a.dataset.mid);
+  else if(act==='draft-on'){setChatList('drafts',a.dataset.k,true);render();draftSheet(a.dataset.k,a.dataset.mid)}
+  else if(act==='dr-pick'){const t=$('#dr_text');if(t&&draftCtx){t.value=draftCtx.list[+a.dataset.i]||'';t.focus();hap('tick')}}
+  else if(act==='dr-copy'||act==='dr-open')draftUse(act==='dr-open');
+  else if(act==='chat-open'){const k=a.dataset.k,m=chatMsgs.find(x=>ckey(x)===k);if(AN)AN.openChat(k,m?.pkg||'')}
+  else if(act==='replied'){if(a.closest('#sheet'))closeSheet();markReplied(a.dataset.k)}
+  else if(act==='cw'){chatWin=+a.dataset.n;render()}
+  else if(act==='chat-view')chatSheet(a.dataset.k);
+  else if(act==='chat-del'){if(a.dataset.sure){AN&&AN.clearChats(a.dataset.k);loadChats();closeSheet();render();toast('Pesan chat dihapus dari Hidupku')}else{a.dataset.sure=1;a.textContent='Yakin? Ketuk lagi'}}
+  else if(act==='go-chat'||act==='go-cap'){inbSub=act==='go-chat'?'chat':'tangkap';if(tab!=='inbox')location.hash='inbox';else render()}
+  else if(act==='note-task'){const c=items.get(id);if(c){const p=parseLife(String(c.text).slice(0,400),c.base);tdSheet({title:shortTitle(c.text,p),due:p.date&&p.date>=today()?p.date:'',time:p.time,note:c.chat?'Dari '+c.chat:''})}}
+  else if(act==='note-copy'){const c=items.get(id);if(c&&AN){AN.copy(c.text);toast('Tersalin')}}
+  else if(act==='note-del')del(id);
+  else if(act==='exp-save'){if(!expChat)return;put({k:'cap',kind:'info',status:'kept',src:'exp',chat:expChat.name,text:`Ringkasan chat ${expChat.name} (${expChat.d0} s/d ${expChat.d1}):\n`+expChat.key.map(m=>'• '+(m.from==='me'?'Kamu':firstName(m.from))+': '+clip(m.text,200)).join('\n')},true);closeSheet();render();toast('Ringkasan disimpan ke Catatan',{label:'Lihat',fn:()=>{inbSub='catatan';location.hash='inbox'}})}
+
   else if(act==='new-ev')evSheet(a.dataset.d?{date:a.dataset.d}:null);
   else if(act==='new-td')tdSheet();
   else if(act==='u-type'){anyType=a.dataset.t;updAny();hap('tick')}
@@ -1050,7 +1318,7 @@ document.addEventListener('click',e=>{
  const ed=e.target.closest('[data-e]');if(ed){const o=items.get(ed.dataset.e);if(!o)return;o.k==='t'?txSheet(o):o.k==='td'?tdSheet(o):o.k==='ev'?evSheet(o):editItem(o)}
 });
 document.addEventListener('submit',e=>{e.preventDefault();if(onSave){onSave();if(!onSave)hap('confirm')}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.id==='u_text'){e.preventDefault();saveAny()}if(e.key==='Enter'&&e.target.id==='td_quick'){e.preventDefault();addQuickTask()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.id==='cap_in'){e.preventDefault();const v=e.target.value.trim();if(!v)return;const c=addCap(v,e.target.dataset.voice?'voice':'manual');hap('confirm');toast('Ditangkap · '+CAPK[c.kind][0]);setTimeout(()=>$('#cap_in')?.focus(),30)}if(e.key==='Enter'&&e.target.id==='u_text'){e.preventDefault();saveAny()}if(e.key==='Enter'&&e.target.id==='td_quick'){e.preventDefault();addQuickTask()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='t_cat'){catTouched=true;const g=$('#t_guess');if(g)g.innerHTML=''}
  if(t.id==='pf_auto'){setSet({autoSave:t.checked});if(t.checked){loadInbox();autoProcess()}}
  if(t.id==='pf_lock'){const p={...prefs(),lock:t.checked};AN.setPrefs(JSON.stringify(p));toast(t.checked?'Aplikasi akan dikunci saat dibuka':'Kunci dimatikan')}
@@ -1058,7 +1326,11 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='t_cat'){catTo
  if(t.id==='e_all')$('#e_tw').hidden=t.checked;
  if(t.id==='e_rep')$('#e_untw').hidden=t.value==='none';
  if((t.id==='pf_cal'||t.id==='pf_ag')&&AN){AN.setPrefs(JSON.stringify({...prefs(),calOn:$('#pf_cal')?$('#pf_cal').checked:true,agendaOn:$('#pf_ag').checked}));refreshCal();render();toast('Tersimpan')}
- if(t.id==='s_me')updSplit()});
+ if(t.id==='s_me')updSplit();
+ if(t.id==='cs_draft'){setChatList('drafts',t.dataset.k,t.checked);render();toast(t.checked?'Draft balasan aktif untuk chat ini':'Draft dimatikan untuk chat ini')}
+ if(t.id==='cs_mute'){setChatList('chatMute',t.dataset.k,t.checked);render();toast(t.checked?'Chat ini disembunyikan dari ringkasan':'Chat ini tampil lagi')}
+ if((t.id==='pf_chat'||t.id==='pf_cdays')&&AN){const on=$('#pf_chat').checked;AN.setPrefs(JSON.stringify({...prefs(),chatOn:on,chatDays:N($('#pf_cdays').value)||7}));loadChats();render();if(t.id==='pf_chat'){if(on&&!AN.notifAccess())AN.openNotifAccess();toast(on?'Ringkasan chat aktif':'Ringkasan chat dimatikan, pesan tersimpan dihapus')}else toast('Tersimpan')}
+ if(t.id==='pf_me'){const st=settings();put({...st,meNames:t.value.trim()},true);render();toast('Tersimpan')}});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.closest('.money')){const d=t.value.replace(/\D/g,'');t.value=d?Number(d).toLocaleString('id-ID'):''}
  if(t.id==='t_note')guessCat();
@@ -1077,15 +1349,15 @@ addEventListener('scroll',()=>$('header.top').classList.toggle('sc',scrollY>4),{
  c.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0&&c.scrollTop<=0){c.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()}else c.style.transform=''},{passive:false});
  c.addEventListener('touchend',()=>{if(y0==null)return;y0=null;c.style.transition='';const v=dy/Math.max(1,Date.now()-t0);if(dy>120||(v>.6&&dy>40))closeSheet();else c.style.transform=''})}
 $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importData(await f.text())};
-const route=()=>{const prev=tab,h=location.hash.slice(1);if(h==='utang'||h==='investasi'){tab='rencana';planSub=h}else tab=['beranda','agenda','transaksi','rencana'].includes(h)?h:'beranda';if(prev!==tab)hap('tick');render();scrollTo(0,0)};
+const route=()=>{const prev=tab,h=location.hash.slice(1);if(h==='utang'||h==='investasi'||h==='transaksi'){tab='uang';planSub=h}else if(h==='rencana'){tab='uang';if(planSub==='transaksi')planSub='anggaran'}else tab=['beranda','agenda','inbox','uang'].includes(h)?h:'beranda';if(prev!==tab)hap('tick');render();scrollTo(0,0)};
 addEventListener('hashchange',route);
 window.onBack=()=>{if(!$('#sheet').hidden){closeSheet();return true}if(tab!=='beranda'){location.hash='beranda';return true}return false};
-window.onExternal=()=>{refreshCal();loadAll();loadInbox();autoProcess();const ae=document.activeElement;if(!$('#sheet').hidden||(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))return;render()};
+window.onExternal=()=>{refreshCal();loadAll();loadInbox();loadChats();autoProcess();const ae=document.activeElement;if(!$('#sheet').hidden||(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))return;render()};
 window.onResumeApp=()=>{if(today()!==lastDay){lastDay=today();cur=ym(today())}applyTheme();window.onExternal()};
 
 /* ================= boot ================= */
-window.KS={classify,parseQuick,parseReceipt,safe,inboxToTx,tok,parseLife,occursOn,conflicts,freeSlots,eventsOn};
-applyTheme();loadAll();refreshCal();loadInbox();route();autoProcess();
+window.KS={classify,parseQuick,parseReceipt,safe,inboxToTx,tok,parseLife,occursOn,conflicts,freeSlots,eventsOn,classifyCap,keyMsgs,draftsFor,parseExport,pendingReply,chatSuggest,chatGroups,loadChats,capNew,addCap};
+applyTheme();loadAll();refreshCal();loadInbox();loadChats();route();autoProcess();window.onShared();
 }
 </script>
 </body>

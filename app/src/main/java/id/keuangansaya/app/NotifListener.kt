@@ -23,6 +23,7 @@ class NotifListener : NotificationListenerService() {
             val n = sbn.notification ?: return
             if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
             if (pkg in Reminders.muted(this)) return
+            Chats.APPS[pkg]?.let { app -> Chats.handle(this, sbn, app); return }
 
             val ex = n.extras
             val title = ex.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""

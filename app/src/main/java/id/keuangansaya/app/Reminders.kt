@@ -51,6 +51,8 @@ object Reminders {
             .put("agendaOn", p.getBoolean("agendaOn", true))
             .put("calOn", p.getBoolean("calOn", true))
             .put("lock", p.getBoolean("lock", false))
+            .put("chatOn", p.getBoolean("chatOn", false))
+            .put("chatDays", p.getInt("chatDays", 7))
             .put("muted", JSONArray((p.getStringSet("muted", emptySet()) ?: emptySet()).toList()))
             .toString()
     }
@@ -60,6 +62,12 @@ object Reminders {
         val ed = prefs(ctx).edit()
         for (k in listOf("morning", "evening", "txNotif", "alerts", "agendaOn", "calOn")) if (o.has(k)) ed.putBoolean(k, o.optBoolean(k, true))
         if (o.has("lock")) ed.putBoolean("lock", o.optBoolean("lock", false))
+        if (o.has("chatOn")) {
+            val on = o.optBoolean("chatOn", false)
+            ed.putBoolean("chatOn", on)
+            if (!on) Chats.clear(ctx, null) // dimatikan: pesan yang tersimpan ikut dihapus
+        }
+        if (o.has("chatDays")) ed.putInt("chatDays", o.optInt("chatDays", 7).coerceIn(1, 30))
         if (o.has("mTime")) ed.putString("mTime", o.optString("mTime", "07:00"))
         if (o.has("eTime")) ed.putString("eTime", o.optString("eTime", "20:00"))
         o.optJSONArray("muted")?.let { a -> ed.putStringSet("muted", (0 until a.length()).map { a.optString(it) }.toSet()) }
@@ -151,13 +159,16 @@ object Reminders {
         val od = Agenda.overdue(items, td)
         val bills = s.billsDue.filter { it.first.endsWith("(hari ini)") }
         val billLine = if (bills.isEmpty()) "" else "Tagihan: " + bills.joinToString(", ") { it.first.removeSuffix(" (hari ini)") + " " + Rp.short(it.second) }
+        val chatLine = Chats.briefLine(ctx, items)
+        val capN = (0 until items.length()).count { items.optJSONObject(it)?.let { o -> o.optString("k") == "cap" && o.optString("status", "new") == "new" } == true }
+        val capLine = if (capN > 0) "$capN tangkapan menunggu diproses" else ""
         if (ev.isEmpty() && tk.isEmpty() && od == 0) {
             if (!s.hasIncome) {
-                notify(ctx, 1, CH_REM, "Selamat pagi", listOf("Jadwalmu hari ini kosong.", billLine).filter { it.isNotBlank() }.joinToString("\n"))
+                notify(ctx, 1, CH_REM, "Selamat pagi", listOf("Jadwalmu hari ini kosong.", billLine, chatLine, capLine).filter { it.isNotBlank() }.joinToString("\n"))
                 return
             }
             val title = if (s.safeToday >= 0) "Aman belanja hari ini ${Rp.full(s.safeToday)}" else "Jatah bulan ini sudah terlewati ${Rp.full(-s.safeToday)}"
-            notify(ctx, 1, CH_REM, title, listOf("Jadwalmu hari ini kosong.", Safe.surplus("Minggu ini", s.wkDiff) + " · " + Safe.surplus("bulan ini", s.mDiff), billLine).filter { it.isNotBlank() }.joinToString("\n"))
+            notify(ctx, 1, CH_REM, title, listOf("Jadwalmu hari ini kosong.", Safe.surplus("Minggu ini", s.wkDiff) + " · " + Safe.surplus("bulan ini", s.mDiff), billLine, chatLine, capLine).filter { it.isNotBlank() }.joinToString("\n"))
             return
         }
         val title = "Hari ini: " + (count(ev.size, tk.size).ifBlank { "$od tugas terlambat" })
@@ -168,6 +179,8 @@ object Reminders {
         if (od > 0 && tk.isNotEmpty() || od > 0 && ev.isNotEmpty()) lines.add("$od tugas terlambat")
         moneyLine(s).takeIf { it.isNotBlank() }?.let { lines.add(it) }
         if (billLine.isNotBlank()) lines.add(billLine)
+        if (chatLine.isNotBlank()) lines.add(chatLine)
+        if (capLine.isNotBlank()) lines.add(capLine)
         notify(ctx, 1, CH_REM, title, lines.joinToString("\n"))
     }
 

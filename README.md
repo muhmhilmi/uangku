@@ -5,6 +5,9 @@ Aplikasi ini tidak punya izin internet, jadi data keuangan tidak bisa keluar dar
 
 ## Fitur
 
+- **Inbox & tangkapan**: semua yang masuk dikumpulkan di satu tempat — ketik, ucapkan (dikte), atau **Bagikan → Hidupku** dari aplikasi lain (teks, screenshot, PDF). Machine learning di HP memilahnya jadi tugas, janji/acara, tagihan, info penting, atau ide, dan belajar dari koreksimu.
+- **Ringkasan chat WhatsApp / Telegram / email** (dari notifikasi, offline): inti obrolan per chat (TextRank), daftar "perlu dibalas", saran agenda/tugas/tagihan dari chat, dan ringkasan riwayat lengkap lewat *Ekspor chat*. Pesan disimpan maksimal 3–30 hari lalu terhapus otomatis. Ada **Tes WhatsApp** untuk WhatsApp di Folder Aman.
+- **Draft balasan** hanya untuk chat yang kamu pilih: mempertimbangkan jadwalmu (misalnya menolak bila bentrok dan menawarkan jam luang), progres tugas, dan gaya formal (Pak/Bu). Tidak pernah dikirim otomatis.
 - **Agenda & tugas**: jadwal harian/berulang, to-do dengan prioritas, tenggat, sub-tugas dan pengulangan, pengingat tepat waktu (tombol Selesai / Tunda), deteksi jadwal bentrok, waktu luang, dan perkiraan biaya acara yang ikut memengaruhi jatah belanja.
 - **Tambah cepat bahasa alami**: tombol + menerima kalimat seperti "rapat KP besok jam 9", "kumpulkan laporan jumat", "gym tiap senin jam 6 pagi", atau "kopi 25rb". Jenisnya (acara/tugas/transaksi) dikenali otomatis.
 - **Google Calendar (hanya-baca, offline)**: acara di kalender HP ikut tampil di Agenda, ringkasan harian, dan widget.
@@ -39,6 +42,7 @@ Setiap kali kode diubah dan diunggah lagi, APK baru akan muncul di Releases. Pas
 ## Setelah dipasang
 
 - **Pengaturan → Izinkan akses notifikasi** untuk mengaktifkan catat otomatis.
+- **Inbox → Chat → Aktifkan ringkasan chat**, lalu isi nama panggilanmu di Pengaturan supaya pesan grup yang menyebutmu terdeteksi.
 - Ikuti daftar **Siapkan aplikasi** di Beranda: izinkan notifikasi dan **tanpa pembatasan baterai**.
 - Khusus Samsung: Setelan → Baterai → Batas penggunaan latar belakang → **Aplikasi yang tidak pernah tidur** → tambahkan Hidupku.
 - **Widget**: tekan lama layar utama → Widget → Hidupku.

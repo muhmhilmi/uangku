@@ -2,13 +2,18 @@ package id.keuangansaya.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -16,6 +21,7 @@ import android.print.PrintAttributes
 import android.print.PrintManager
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
+import android.speech.RecognizerIntent
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
@@ -42,13 +48,16 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.work.WorkManager
+import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.lang.ref.WeakReference
+import java.util.zip.ZipInputStream
 
 class MainActivity : AppCompatActivity() {
 
@@ -88,6 +97,12 @@ class MainActivity : AppCompatActivity() {
     private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         js("window.onNotifPerm&&onNotifPerm($granted)")
     }
+    private val voiceRes = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val t = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        js("window.onVoice&&onVoice(${if (t == null) "null" else JSONObject.quote(t)})")
+    }
+    /** Isi yang dibagikan ke Hidupku dari aplikasi lain, menunggu diambil tampilan. */
+    @Volatile private var shared: String? = null
     private val calPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) { Agenda.schedule(this); SafeWidget.updateAll(this) }
         js("window.onCalPerm&&onCalPerm($granted)")
@@ -177,6 +192,134 @@ class MainActivity : AppCompatActivity() {
         }
         Reminders.schedule(this)
         applySecure()
+        handleShare(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShare(intent)
+    }
+
+    // ---------- "Bagikan ke Hidupku": teks, screenshot, PDF, ekspor chat WhatsApp ----------
+    private fun deliver(o: JSONObject) {
+        shared = o.toString()
+        js("window.onShared&&onShared()")
+    }
+
+    private fun nameOf(uri: Uri): String = try {
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        } ?: ""
+    } catch (e: Exception) { "" }
+
+    private fun readText(uri: Uri, max: Int = 3_000_000): String? = try {
+        contentResolver.openInputStream(uri)?.use { ins ->
+            val buf = ByteArray(max); var n = 0
+            while (n < max) { val r = ins.read(buf, n, max - n); if (r <= 0) break; n += r }
+            String(buf, 0, n, Charsets.UTF_8)
+        }
+    } catch (e: Exception) { null }
+
+    private fun readZipTxt(uri: Uri): String? = try {
+        contentResolver.openInputStream(uri)?.use { ins ->
+            ZipInputStream(ins).use { z ->
+                var e = z.nextEntry; var out: String? = null
+                while (e != null) {
+                    if (!e.isDirectory && e.name.lowercase().endsWith(".txt")) { out = z.readBytes().toString(Charsets.UTF_8); break }
+                    e = z.nextEntry
+                }
+                out
+            }
+        }
+    } catch (e: Exception) { null }
+
+    private fun handleShare(i: Intent?) {
+        if (i == null) return
+        val act = i.action
+        if (act != Intent.ACTION_SEND && act != Intent.ACTION_SEND_MULTIPLE) return
+        i.action = null // jangan diproses dua kali saat layar diputar
+        val type = i.type ?: ""
+        @Suppress("DEPRECATION")
+        val uris: List<Uri> = if (act == Intent.ACTION_SEND_MULTIPLE)
+            i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM) ?: emptyList()
+        else listOfNotNull(i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+        val txt = i.getStringExtra(Intent.EXTRA_TEXT) ?: ""
+        val subj = i.getStringExtra(Intent.EXTRA_SUBJECT) ?: ""
+        Thread {
+            try {
+                val o = JSONObject().put("subject", subj)
+                val mimeOf = { u: Uri -> contentResolver.getType(u) ?: type }
+                val txtUri = uris.firstOrNull { mimeOf(it).startsWith("text/") || nameOf(it).lowercase().endsWith(".txt") }
+                val zipUri = uris.firstOrNull { mimeOf(it).contains("zip") || nameOf(it).lowercase().endsWith(".zip") }
+                val pdfUri = uris.firstOrNull { mimeOf(it) == "application/pdf" || nameOf(it).lowercase().endsWith(".pdf") }
+                val imgs = uris.filter { mimeOf(it).startsWith("image/") }
+                when {
+                    txtUri != null || zipUri != null -> {
+                        val u = txtUri ?: zipUri!!
+                        val body = if (txtUri != null) readText(u) else readZipTxt(u)
+                        if (body == null) o.put("kind", "error").put("msg", "Berkas tidak bisa dibaca")
+                        else o.put("kind", "file").put("name", nameOf(u)).put("text", body).put("src", "share")
+                    }
+                    pdfUri != null -> o.put("kind", "text").put("text", pdfText(pdfUri)).put("src", "pdf").put("name", nameOf(pdfUri))
+                    imgs.isNotEmpty() -> o.put("kind", "text").put("text", imgs.take(5).joinToString("\n\n") { ocrUri(it) }).put("src", "ocr")
+                    txt.isNotBlank() -> o.put("kind", "text").put("text", txt).put("src", "share")
+                    else -> o.put("kind", "error").put("msg", "Tidak ada isi yang bisa dibaca")
+                }
+                if (o.optString("kind") == "text" && o.optString("text").isBlank()) o.put("kind", "error").put("msg", "Tidak ada teks yang terbaca")
+                deliver(o)
+            } catch (e: Exception) {
+                deliver(JSONObject().put("kind", "error").put("msg", "Gagal membaca isi yang dibagikan"))
+            }
+        }.start()
+    }
+
+    private val recognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+
+    /** Menyusun hasil OCR per baris (kiri ke kanan, atas ke bawah). */
+    private fun rowsOf(res: Text): String {
+        val lines = res.textBlocks.flatMap { it.lines }
+            .sortedWith(compareBy({ (it.boundingBox?.centerY() ?: 0) / 18 }, { it.boundingBox?.left ?: 0 }))
+        val rows = ArrayList<StringBuilder>()
+        var lastY = Int.MIN_VALUE
+        for (l in lines) {
+            val y = l.boundingBox?.centerY() ?: 0
+            val h = maxOf(12, (l.boundingBox?.height() ?: 24) / 2)
+            if (rows.isEmpty() || kotlin.math.abs(y - lastY) > h) { rows.add(StringBuilder(l.text)); lastY = y }
+            else rows.last().append(' ').append(l.text)
+        }
+        return rows.joinToString("\n")
+    }
+
+    /** OCR sinkron, hanya dipanggil dari thread latar. */
+    private fun ocrUri(u: Uri): String = try { rowsOf(Tasks.await(recognizer.process(InputImage.fromFilePath(this, u)))) } catch (e: Exception) { "" }
+
+    private fun pdfText(u: Uri): String {
+        val f = File(cacheDir, "share.pdf")
+        val sb = StringBuilder()
+        try {
+            val ins = contentResolver.openInputStream(u) ?: return ""
+            ins.use { input -> f.outputStream().use { input.copyTo(it) } }
+            val pfd = ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)
+            val r = PdfRenderer(pfd)
+            try {
+                for (i in 0 until minOf(r.pageCount, 6)) {
+                    val pg = r.openPage(i)
+                    try {
+                        val w = 1240
+                        val h = (w.toFloat() * pg.height / pg.width).toInt().coerceIn(200, 3600)
+                        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                        bmp.eraseColor(Color.WHITE)
+                        pg.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        val t = try { rowsOf(Tasks.await(recognizer.process(InputImage.fromBitmap(bmp, 0)))) } catch (e: Exception) { "" }
+                        bmp.recycle()
+                        if (t.isNotBlank()) sb.append(t).append("\n\n")
+                    } finally { pg.close() }
+                }
+            } finally { r.close(); pfd.close() }
+        } catch (e: Exception) {
+        } finally { f.delete() }
+        return sb.toString().trim()
     }
 
     override fun onResume() {
@@ -243,21 +386,8 @@ class MainActivity : AppCompatActivity() {
     // ---------- OCR struk (ML Kit, offline) ----------
     private fun runOcr(uri: Uri) {
         try {
-            val img = InputImage.fromFilePath(this, uri)
-            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(img)
-                .addOnSuccessListener { res ->
-                    val lines = res.textBlocks.flatMap { it.lines }
-                        .sortedWith(compareBy({ (it.boundingBox?.centerY() ?: 0) / 18 }, { it.boundingBox?.left ?: 0 }))
-                    val rows = ArrayList<StringBuilder>()
-                    var lastY = Int.MIN_VALUE
-                    for (l in lines) {
-                        val y = l.boundingBox?.centerY() ?: 0
-                        val h = maxOf(12, (l.boundingBox?.height() ?: 24) / 2)
-                        if (rows.isEmpty() || kotlin.math.abs(y - lastY) > h) { rows.add(StringBuilder(l.text)); lastY = y }
-                        else rows.last().append(' ').append(l.text)
-                    }
-                    js("window.onScan&&onScan(${JSONObject.quote(rows.joinToString("\n"))})")
-                }
+            recognizer.process(InputImage.fromFilePath(this, uri))
+                .addOnSuccessListener { res -> js("window.onScan&&onScan(${JSONObject.quote(rowsOf(res))})") }
                 .addOnFailureListener { js("window.onScan&&onScan(null)") }
         } catch (e: Exception) {
             js("window.onScan&&onScan(null)")
@@ -385,5 +515,43 @@ class MainActivity : AppCompatActivity() {
             openDoc.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*"))
         }
         @JavascriptInterface fun print(html: String, title: String) = runOnUiThread { printHtml(html, title) }
+
+        // ---------- chat, tangkapan, suara ----------
+        @JavascriptInterface fun chats(): String = Chats.all(ctx).toString()
+        @JavascriptInterface fun chatDiag(): String = Chats.diag(ctx)
+        @JavascriptInterface fun clearChats(key: String) = Chats.clear(ctx, key.ifBlank { null })
+        @JavascriptInterface fun canOpenChat(key: String): Boolean = Chats.intents.containsKey(key)
+        @JavascriptInterface fun openChat(key: String, pkg: String) = runOnUiThread {
+            val pi = Chats.intents[key]
+            val ok = try {
+                if (pi == null) false
+                else {
+                    if (Build.VERSION.SDK_INT >= 34) {
+                        val opts = android.app.ActivityOptions.makeBasic()
+                            .setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                        pi.send(ctx, 0, null, null, null, null, opts.toBundle())
+                    } else pi.send()
+                    true
+                }
+            } catch (e: Exception) { false }
+            if (!ok) {
+                val li = if (pkg.isNotBlank()) packageManager.getLaunchIntentForPackage(pkg) else null
+                if (li != null) startActivity(li) else js("window.toastMsg&&toastMsg('Buka chatnya langsung dari aplikasinya')")
+            }
+        }
+        @JavascriptInterface fun copy(text: String) = runOnUiThread {
+            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Hidupku", text))
+        }
+        @JavascriptInterface fun takeShared(): String { val s = shared ?: ""; shared = null; return s }
+        @JavascriptInterface fun canVoice(): Boolean =
+            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(packageManager) != null
+        @JavascriptInterface fun voice() = runOnUiThread {
+            val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+                .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, "Ucapkan apa saja")
+            try { voiceRes.launch(i) } catch (e: Exception) { js("window.onVoice&&onVoice(null,'none')") }
+        }
     }
 }

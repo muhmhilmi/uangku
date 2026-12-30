@@ -106,6 +106,11 @@ class MainActivity : AppCompatActivity() {
         Thread { try { Health.sync(this) } catch (_: Exception) {}; js("window.onHealth&&onHealth(${g.size})") }.start()
     }
     @Volatile private var route: String? = null
+    private val pickTree = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { u ->
+        if (u == null) { js("window.onBackupSet&&onBackupSet(false)"); return@registerForActivityResult }
+        Backup.setFolder(this, u)
+        Thread { val ok = Backup.run(this, true); js("window.onBackupSet&&onBackupSet($ok)") }.start()
+    }
     /** Isi yang dibagikan ke Hidupku dari aplikasi lain, menunggu diambil tampilan. */
     @Volatile private var shared: String? = null
     private val calPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -346,6 +351,8 @@ class MainActivity : AppCompatActivity() {
         isActive = false
         lastPaused = System.currentTimeMillis()
         SafeWidget.updateAll(this)
+        val app = applicationContext
+        Thread { try { Backup.run(app) } catch (_: Exception) {} }.start()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -549,6 +556,15 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun copy(text: String) = runOnUiThread {
             (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Hidupku", text))
         }
+        // ---------- cadangan otomatis, mode fokus, status baca chat ----------
+        @JavascriptInterface fun backupInfo(): String = Backup.info(ctx)
+        @JavascriptInterface fun pickBackupFolder() = runOnUiThread { try { pickTree.launch(null) } catch (e: Exception) { js("window.toastMsg&&toastMsg('Pemilih folder tidak tersedia')") } }
+        @JavascriptInterface fun backupNow() { Thread { val ok = Backup.run(ctx, true); js("window.onBackupSet&&onBackupSet($ok)") }.start() }
+        @JavascriptInterface fun backupOff() = Backup.off(ctx)
+        @JavascriptInterface fun focusState(): String = Focus.state(ctx)
+        @JavascriptInterface fun focusStart(id: String, title: String) = Focus.start(ctx, id, title)
+        @JavascriptInterface fun focusEnd(done: Boolean): Int { val m = Focus.end(ctx, done); Agenda.schedule(ctx); return m }
+        @JavascriptInterface fun chatRead(): String = Chats.readMap(ctx)
         @JavascriptInterface fun takeRoute(): String { val r = route ?: ""; route = null; return r }
 
         // ---------- kesehatan (Health Connect) & waktu layar ----------

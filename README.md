@@ -14,6 +14,10 @@ Aplikasi ini tidak punya izin internet, jadi data keuangan tidak bisa keluar dar
 - **Diri**: refleksi mingguan (tugas tepat waktu, uang sesuai prioritas, penyebab tugas sering tertunda, hubungan tidur–produktivitas–belanja), **kesehatan** dari Samsung Health lewat Health Connect (langkah, tidur, olahraga, makanan, minum, berat — hanya dibaca), **kebiasaan** dengan streak, **orang penting** (ulang tahun, catatan, terakhir ngobrol), dan **ingatan** untuk bertanya ke datamu sendiri ("berapa jajan bulan ini?", "kenapa dulu pilih X?").
 - **Waktu layar** per jenis aplikasi dan persentase waktu produktif (izin akses penggunaan).
 - **Dana darurat**: rekomendasi 3–6 bulan kebutuhan pokok dan peringatan saat pola belanja membuat target tabungan mundur.
+- **Siklus gajian**: jatah aman belanja bisa dihitung dari tanggal gajian/uang bulanan (misalnya 25 sampai 24 bulan berikutnya), bukan hanya bulan kalender.
+- **Cadangan otomatis harian** ke folder pilihanmu (7 cadangan terbaru disimpan), tanpa internet.
+- **Mode fokus**: timer per tugas di notifikasi; menit kerja nyata dipakai untuk memperkirakan durasi tugas serupa.
+- **Pembaca kalimat lebih pintar**: "3 hari lagi", "akhir bulan", "awal bulan depan", "setengah 8 malam", "besok pagi", "tiap selasa dan kamis", dan angka dalam kata ("lima puluh ribu", "2 juta setengah") untuk input suara.
 - **Agenda & tugas**: jadwal harian/berulang, to-do dengan prioritas, tenggat, sub-tugas dan pengulangan, pengingat tepat waktu (tombol Selesai / Tunda), deteksi jadwal bentrok, waktu luang, dan perkiraan biaya acara yang ikut memengaruhi jatah belanja.
 - **Tambah cepat bahasa alami**: tombol + menerima kalimat seperti "rapat KP besok jam 9", "kumpulkan laporan jumat", "gym tiap senin jam 6 pagi", atau "kopi 25rb". Jenisnya (acara/tugas/transaksi) dikenali otomatis.
 - **Google Calendar (hanya-baca, offline)**: acara di kalender HP ikut tampil di Agenda, ringkasan harian, dan widget.

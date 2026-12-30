@@ -131,7 +131,10 @@ object Safe {
         val billsDue: List<Pair<String, Double>>,
         val plannedToday: Double = 0.0,
         val plannedLater: Double = 0.0,
-    )
+        val cycle: Int = 1,
+    ) {
+        val periodLabel get() = if (cycle == 1) "bulan ini" else "periode ini"
+    }
 
     fun JSONObject.num(k: String): Double {
         val v = opt(k) ?: return 0.0
@@ -157,8 +160,6 @@ object Safe {
         val td = now.toString()
         val ym = YearMonth.from(now)
         val k = ym.toString()
-        val d = now.dayOfMonth
-        val dim = ym.lengthOfMonth()
 
         val tx = ArrayList<JSONObject>(); val bills = ArrayList<JSONObject>(); val debts = ArrayList<JSONObject>(); val goals = ArrayList<JSONObject>()
         var st = JSONObject()
@@ -169,12 +170,18 @@ object Safe {
                 "set" -> st = o
             }
         }
-        val incBy = HashMap<String, Double>()
-        for (t in tx) if (t.optString("type") == "in") {
-            val m = t.optString("date").take(7); incBy[m] = (incBy[m] ?: 0.0) + t.num("amt")
-        }
-        val got = incBy[k] ?: 0.0
-        val hist = (1..3).map { ym.minusMonths(it.toLong()).toString() }.mapNotNull { incBy[it] }.filter { it > 0 }
+        // Periode gajian: dari tanggal [cycle] sampai sehari sebelum tanggal yang sama bulan berikutnya (1 = bulan kalender).
+        val cycle = st.optInt("cycle", 1).coerceIn(1, 28)
+        val ps = if (now.dayOfMonth >= cycle) now.withDayOfMonth(cycle) else now.minusMonths(1).withDayOfMonth(cycle)
+        val pe = ps.plusMonths(1).minusDays(1)
+        val d = (java.time.temporal.ChronoUnit.DAYS.between(ps, now) + 1).toInt()
+        val dim = (java.time.temporal.ChronoUnit.DAYS.between(ps, pe) + 1).toInt()
+        val early = if (cycle == 1) 0L else 3L // gaji sering masuk 1–3 hari lebih awal
+        fun incIn(a: LocalDate, b: LocalDate): Double = tx.filter { it.optString("type") == "in" }.filter {
+            val x = it.optString("date"); x >= a.minusDays(early).toString() && x <= b.minusDays(early).toString()
+        }.sumOf { it.num("amt") }
+        val got = incIn(ps, pe)
+        val hist = (1..3).map { incIn(ps.minusMonths(it.toLong()), ps.minusMonths((it - 1).toLong()).minusDays(1)) }.filter { it > 0 }
         val ov = st.num("inc")
         val inc = max(got, if (ov > 0) ov else median(hist))
 
@@ -205,13 +212,14 @@ object Safe {
             if (date == td) anyToday = true
             if (!isVar(t)) continue
             val a = t.num("amt")
-            if (date.startsWith(k)) { if (date < td) before += a else if (date == td) tod += a }
+            if (date >= ps.toString() && date <= pe.toString()) { if (date < td) before += a else if (date == td) tod += a }
             if (date >= ws && date <= td) wk += a
         }
         // Biaya acara yang direncanakan: disisihkan dari jatah hari lain, ditambahkan ke jatah hari acaranya.
         val pT = Agenda.plannedCost(arr, now)
         var pF = 0.0
-        for (i in d + 1..dim) pF += Agenda.plannedCost(arr, ym.atDay(i))
+        var x = now.plusDays(1)
+        while (!x.isAfter(pe)) { pF += Agenda.plannedCost(arr, x); x = x.plusDays(1) }
         val left = dim - d + 1
         val jatah = (v - before - pT - pF) / left + pT
         val daily = v / dim
@@ -222,10 +230,10 @@ object Safe {
             var isPaid = false
             if (paid != null) for (j in 0 until paid.length()) if (paid.optString(j) == k) isPaid = true
             if (isPaid) continue
-            val day = minOf(maxOf(r.num("day").toInt(), 1), dim)
-            if (day - d in 0..1) due.add((r.optString("name") + if (day == d) " (hari ini)" else " (besok)") to r.num("amt"))
+            val day = minOf(maxOf(r.num("day").toInt(), 1), ym.lengthOfMonth())
+            if (day - now.dayOfMonth in 0..1) due.add((r.optString("name") + if (day == d) " (hari ini)" else " (besok)") to r.num("amt"))
         }
-        return Result(inc > 0, jatah - tod, jatah, tod, daily * (dow + 1) - wk, daily * d - (before + tod), anyToday, due, pT, pF)
+        return Result(inc > 0, jatah - tod, jatah, tod, daily * (dow + 1) - wk, daily * d - (before + tod), anyToday, due, pT, pF, cycle)
     }
 
     fun surplus(label: String, x: Double) = "$label " + (if (x < 0) "defisit " else "surplus ") + Rp.short(abs(x))

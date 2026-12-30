@@ -178,6 +178,23 @@ object Smart {
         return false
     }
 
+    /** Transaksi yang kemungkinan sudah kamu catat manual (jumlah & jenis sama, tanggal berdekatan, dibuat dalam 6 jam). */
+    fun likelyManual(tx: JSONObject, items: JSONArray): JSONObject? {
+        val type = tx.optString("type"); val amt = tx.optDouble("amt")
+        val nts = tx.optLong("nts").takeIf { it > 0 } ?: System.currentTimeMillis()
+        val d = Agenda.parseDate(tx.optString("date")) ?: return null
+        for (i in 0 until items.length()) {
+            val t = items.optJSONObject(i) ?: continue
+            if (t.optString("k") != "t" || t.optBoolean("auto") || t.optDouble("amt") != amt) continue
+            val tt = t.optString("type")
+            if (tt != type && !(type == "tr" && tt == "out") && !(type == "out" && tt == "tr")) continue
+            val td = Agenda.parseDate(t.optString("date")) ?: continue
+            if (abs(java.time.temporal.ChronoUnit.DAYS.between(td, d)) > 1) continue
+            if (abs(t.optLong("ts") - nts) < 6 * 3_600_000L) return t
+        }
+        return null
+    }
+
     fun autoSave(items: JSONArray): Boolean {
         for (i in 0 until items.length()) {
             val o = items.optJSONObject(i) ?: continue

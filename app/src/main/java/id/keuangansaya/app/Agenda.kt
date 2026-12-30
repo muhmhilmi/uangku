@@ -49,6 +49,7 @@ object Agenda {
             "weekdays" -> d.dayOfWeek.value in 1..5
             "weekly" -> d.dayOfWeek == start.dayOfWeek
             "monthly" -> d.dayOfMonth == minOf(start.dayOfMonth, YearMonth.from(d).lengthOfMonth())
+            "wdays" -> e.optJSONArray("wd")?.let { a -> (0 until a.length()).any { a.optInt(it) == d.dayOfWeek.value % 7 } } ?: false
             "yearly" -> d.monthValue == start.monthValue && d.dayOfMonth == minOf(start.dayOfMonth, YearMonth.from(d).lengthOfMonth())
             else -> d == start
         }
@@ -216,7 +217,7 @@ object Agenda {
                 val now = System.currentTimeMillis()
                 if (rep != "none" && rep.isNotEmpty() && due != null) {
                     val anchorDate = o.optString("rdate").ifBlank { o.optString("due") }
-                    val anchor = JSONObject().put("date", anchorDate).put("rep", rep)
+                    val anchor = JSONObject().put("date", anchorDate).put("rep", rep).put("wd", o.optJSONArray("wd") ?: JSONArray())
                     var d = if (due.isAfter(today)) due else today
                     for (n in 0 until 400) {
                         d = d.plusDays(1)

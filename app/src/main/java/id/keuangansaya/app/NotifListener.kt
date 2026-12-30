@@ -16,6 +16,11 @@ import java.time.ZoneId
  */
 class NotifListener : NotificationListenerService() {
 
+    /** Chat dibuka (notifikasi diketuk / dibaca di WhatsApp): tandai sudah dibaca untuk daftar "perlu dibalas". */
+    override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int) {
+        try { Chats.APPS[sbn.packageName]?.let { Chats.removed(this, sbn, it, reason) } } catch (_: Exception) {}
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         try {
             val pkg = sbn.packageName ?: return
@@ -56,7 +61,7 @@ class NotifListener : NotificationListenerService() {
             val items = Store.items(this)
             val tx = Smart.convert(o, items) ?: return
             if (Smart.isDup(tx, items)) { Store.clearInbox(this, setOf(o.optString("id"))); return }
-            if (Smart.autoSave(items) && tx.optString("w").isNotEmpty()) Reminders.saveFromInbox(this, o, tx)
+            if (Smart.autoSave(items) && tx.optString("w").isNotEmpty() && Smart.likelyManual(tx, items) == null) Reminders.saveFromInbox(this, o, tx)
             else Reminders.confirm(this, o, tx, items)
         } catch (_: Exception) {
             // jangan pernah membuat layanan berhenti karena satu notifikasi aneh

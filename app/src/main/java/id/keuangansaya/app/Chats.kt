@@ -158,6 +158,36 @@ object Chats {
         return o.toString()
     }
 
+    private fun keyOf(sbn: StatusBarNotification, app: String): String? {
+        if (app == "mail") return null
+        val n = sbn.notification ?: return null
+        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
+        val ex = n.extras
+        val title = clean(ex.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        val style = try { NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n) } catch (e: Exception) { null }
+        val chat = if (style != null && style.messages.isNotEmpty())
+            clean(style.conversationTitle?.toString()).ifBlank { clean(ex.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)?.toString()) }.ifBlank { title }
+        else {
+            val at = Regex("""^(.+?) @ (.+)$""").find(title); val col = Regex("""^(.+?): (.+)$""").find(title)
+            clean(at?.groupValues?.get(2) ?: col?.groupValues?.get(1) ?: title)
+        }
+        return if (chat.isBlank()) null else "$app:$chat"
+    }
+
+    /** reason 1 = diketuk, 8/9 = dibatalkan aplikasinya (chat dibuka atau dibaca di perangkat lain). Usap biasa (2) tidak dihitung. */
+    fun removed(ctx: Context, sbn: StatusBarNotification, app: String, reason: Int) {
+        if (!on(ctx) || reason !in setOf(1, 8, 9)) return
+        val k = keyOf(sbn, app) ?: return
+        val p = Reminders.prefs(ctx)
+        val o = try { JSONObject(p.getString("chatRead", "{}") ?: "{}") } catch (e: Exception) { JSONObject() }
+        o.put(k, System.currentTimeMillis())
+        if (o.length() > 300) { val ks = o.keys().asSequence().sortedBy { o.optLong(it) }.take(o.length() - 300).toList(); ks.forEach { o.remove(it) } }
+        p.edit().putString("chatRead", o.toString()).apply()
+        MainActivity.refresh()
+    }
+
+    fun readMap(ctx: Context): String = Reminders.prefs(ctx).getString("chatRead", "{}") ?: "{}"
+
     // ---------- "perlu dibalas" (aturannya sama dengan pendingReply() di index.html) ----------
     private val Q = Regex("""(?i)\?|^(apa|apakah|kapan|dimana|di mana|gimana|bagaimana|kenapa|siapa|berapa|bisa|boleh|jadi|udah|sudah)\b|\b(bisa (ga|gak|nggak|ngga|tidak)|kah)\b""")
     private val REQ = Regex("""(?i)\b(tolong|minta|mohon|bantu|kirimin|kirimkan|transfer|tf|bayar|kabari|kabarin|konfirmasi|share)\b""")
@@ -171,6 +201,7 @@ object Chats {
         val names = st.optString("meNames").split(",").map { it.trim() }.filter { it.length >= 2 }
         val me = if (names.isEmpty()) null else Regex("(?i)(^|[^a-z])@?(" + names.joinToString("|") { Regex.escape(it) } + ")([^a-z]|$)")
         val replied = st.optJSONObject("replied") ?: JSONObject()
+        val read = try { JSONObject(readMap(ctx)) } catch (e: Exception) { JSONObject() }
         val mute = HashSet<String>().apply { st.optJSONArray("chatMute")?.let { a -> for (i in 0 until a.length()) add(a.optString(i)) } }
         val lim = System.currentTimeMillis() - 48 * 3_600_000L
         val by = LinkedHashMap<String, MutableList<JSONObject>>()
@@ -193,6 +224,7 @@ object Chats {
                 m.optLong("ts") > base && m.optLong("ts") > lim && m.optString("from") != "me" &&
                     (!group || me?.containsMatchIn(t) == true) && (Q.containsMatchIn(t) || REQ.containsMatchIn(t) || INV.containsMatchIn(t))
             } ?: continue
+            if (read.optLong(k, 0) >= q.optLong("ts")) continue // sudah dibuka di WhatsApp
             out.add(q.optLong("ts") to ms.first().optString("chat"))
         }
         return out.sortedByDescending { it.first }.map { it.second }

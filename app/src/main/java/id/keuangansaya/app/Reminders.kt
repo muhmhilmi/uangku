@@ -173,8 +173,8 @@ object Reminders {
                 notify(ctx, 1, CH_REM, "Selamat pagi", listOf("Jadwalmu hari ini kosong.", focusLine, billLine, chatLine, capLine, sleepLine).filter { it.isNotBlank() }.joinToString("\n"))
                 return
             }
-            val title = if (s.safeToday >= 0) "Aman belanja hari ini ${Rp.full(s.safeToday)}" else "Jatah bulan ini sudah terlewati ${Rp.full(-s.safeToday)}"
-            notify(ctx, 1, CH_REM, title, listOf("Jadwalmu hari ini kosong.", Safe.surplus("Minggu ini", s.wkDiff) + " · " + Safe.surplus("bulan ini", s.mDiff), focusLine, billLine, chatLine, capLine, sleepLine).filter { it.isNotBlank() }.joinToString("\n"))
+            val title = if (s.safeToday >= 0) "Aman belanja hari ini ${Rp.full(s.safeToday)}" else "Jatah hari ini sudah terlewati ${Rp.full(-s.safeToday)}"
+            notify(ctx, 1, CH_REM, title, listOf("Jadwalmu hari ini kosong.", Safe.surplus("Minggu ini", s.wkDiff) + " · " + Safe.surplus(s.periodLabel, s.mDiff), focusLine, billLine, chatLine, capLine, sleepLine).filter { it.isNotBlank() }.joinToString("\n"))
             return
         }
         val title = "Hari ini: " + (count(ev.size, tk.size).ifBlank { "$od tugas terlambat" })
@@ -322,9 +322,11 @@ object Reminders {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val wallet = Smart.wallets(items).firstOrNull { it.optString("id") == tx.optString("w") }?.optString("name") ?: ""
+        val manual = Smart.likelyManual(tx, items)
         notify(
-            ctx, n, CH_TX, "Terdeteksi ${sign(tx)}${Rp.full(tx.optDouble("amt"))}",
-            tx.optString("note") + " · " + what(tx) + (if (wallet.isNotEmpty()) " · $wallet" else ""),
+            ctx, n, CH_TX, (if (manual != null) "Mungkin sudah dicatat: " else "Terdeteksi ") + "${sign(tx)}${Rp.full(tx.optDouble("amt"))}",
+            (if (manual != null) "Mirip catatanmu \"${manual.optString("note")}\". Simpan hanya kalau ini transaksi lain. " else "") +
+                tx.optString("note") + " · " + what(tx) + (if (wallet.isNotEmpty()) " · $wallet" else ""),
             NotificationCompat.Action(0, "Simpan", act(ACT_SAVE, n)),
             NotificationCompat.Action(0, "Abaikan", act(ACT_SKIP, n + 1)),
         )
@@ -389,6 +391,7 @@ class AlarmReceiver : BroadcastReceiver() {
             "pagi" -> Reminders.morning(ctx)
             "malam" -> { Reminders.evening(ctx); Reminders.checkIn(ctx); Reminders.weekly(ctx) }
             "agenda" -> Agenda.fire(ctx)
+            "tengah" -> Thread { Backup.run(ctx) }.start()
             "snooze" -> Reminders.agendaNotify(
                 ctx, intent.getIntExtra("nid", 0), intent.getStringExtra("title") ?: "Pengingat",
                 (intent.getStringExtra("text") ?: "") + " (ditunda)", intent.getStringExtra("tid"),
@@ -414,6 +417,13 @@ class ActionReceiver : BroadcastReceiver() {
             Reminders.ACT_DONE -> {
                 NotificationManagerCompat.from(ctx).cancel(nid)
                 intent.getStringExtra("tid")?.let { Agenda.markDone(ctx, it) }
+                Agenda.schedule(ctx)
+                SafeWidget.updateAll(ctx)
+                MainActivity.refresh()
+                return
+            }
+            Focus.ACT_DONE, Focus.ACT_STOP -> {
+                Focus.end(ctx, intent.action == Focus.ACT_DONE)
                 Agenda.schedule(ctx)
                 SafeWidget.updateAll(ctx)
                 MainActivity.refresh()

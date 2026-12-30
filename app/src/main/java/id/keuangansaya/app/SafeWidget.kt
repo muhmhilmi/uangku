@@ -32,12 +32,12 @@ class SafeWidget : AppWidgetProvider() {
                 s.safeToday >= 0 -> {
                     v.setTextViewText(R.id.w_label, "Aman belanja hari ini")
                     v.setTextViewText(R.id.w_amt, Rp.full(s.safeToday))
-                    v.setTextViewText(R.id.w_sub, Safe.surplus("Minggu", s.wkDiff) + " · " + Safe.surplus("Bulan", s.mDiff))
+                    v.setTextViewText(R.id.w_sub, Safe.surplus("Minggu", s.wkDiff) + " · " + Safe.surplus(if (s.cycle == 1) "Bulan" else "Periode", s.mDiff))
                 }
                 else -> {
                     v.setTextViewText(R.id.w_label, "Jatah hari ini terlewati")
                     v.setTextViewText(R.id.w_amt, Rp.full(-s.safeToday))
-                    v.setTextViewText(R.id.w_sub, Safe.surplus("Minggu", s.wkDiff) + " · " + Safe.surplus("Bulan", s.mDiff))
+                    v.setTextViewText(R.id.w_sub, Safe.surplus("Minggu", s.wkDiff) + " · " + Safe.surplus(if (s.cycle == 1) "Bulan" else "Periode", s.mDiff))
                 }
             }
             v.setTextViewText(R.id.w_next, next)

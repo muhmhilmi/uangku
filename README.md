@@ -18,6 +18,8 @@ Aplikasi ini tidak punya izin internet, jadi data keuangan tidak bisa keluar dar
 - **Cadangan otomatis harian** ke folder pilihanmu (7 cadangan terbaru disimpan), tanpa internet.
 - **Mode fokus**: timer per tugas di notifikasi; menit kerja nyata dipakai untuk memperkirakan durasi tugas serupa.
 - **Pembaca kalimat lebih pintar**: "3 hari lagi", "akhir bulan", "awal bulan depan", "setengah 8 malam", "besok pagi", "tiap selasa dan kamis", dan angka dalam kata ("lima puluh ribu", "2 juta setengah") untuk input suara.
+- **Tampilan v2**: mode terang yang lapang (otomatis aktif setelah update), kartu utama gradasi hijau-toska, navigasi bawah mengambang, segmen bergaya pil, warna berbeda per fitur. Mode gelap tetap tersedia.
+- **Cara pakai di dalam aplikasi**: tombol *Cara pakai* di tiap halaman, tips singkat saat pertama membuka halaman, dan panduan lengkap (Pengaturan → Cara pakai Hidupku) dengan contoh kalimat yang bisa langsung dicoba.
 - **Agenda & tugas**: jadwal harian/berulang, to-do dengan prioritas, tenggat, sub-tugas dan pengulangan, pengingat tepat waktu (tombol Selesai / Tunda), deteksi jadwal bentrok, waktu luang, dan perkiraan biaya acara yang ikut memengaruhi jatah belanja.
 - **Tambah cepat bahasa alami**: tombol + menerima kalimat seperti "rapat KP besok jam 9", "kumpulkan laporan jumat", "gym tiap senin jam 6 pagi", atau "kopi 25rb". Jenisnya (acara/tugas/transaksi) dikenali otomatis.
 - **Google Calendar (hanya-baca, offline)**: acara di kalender HP ikut tampil di Agenda, ringkasan harian, dan widget.

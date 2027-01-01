@@ -120,7 +120,7 @@ class MainActivity : AppCompatActivity() {
 
     // ---------- tema ----------
     private fun sysDark() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-    private fun effDark() = when (Reminders.prefs(this).getString("theme", "auto")) { "dark" -> true; "light" -> false; else -> sysDark() }
+    private fun effDark() = when (Reminders.prefs(this).getString("theme", "light")) { "dark" -> true; "light" -> false; else -> sysDark() }
 
     private fun applyChrome() {
         val dark = effDark()
@@ -139,6 +139,8 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Tampilan v2: mulai dengan mode terang (pilihan Gelap / Ikuti HP tetap bisa diubah di Pengaturan)
+        Reminders.prefs(this).let { p -> if (!p.getBoolean("uiv2", false)) p.edit().putString("theme", "light").putBoolean("uiv2", true).apply() }
         ref = WeakReference(this)
         applyChrome()
 
@@ -472,7 +474,7 @@ class MainActivity : AppCompatActivity() {
             Reminders.setJson(ctx, json)
             runOnUiThread { applySecure(); unlocked = true }
         }
-        @JavascriptInterface fun getTheme(): String = Reminders.prefs(ctx).getString("theme", "auto") ?: "auto"
+        @JavascriptInterface fun getTheme(): String = Reminders.prefs(ctx).getString("theme", "light") ?: "light"
         @JavascriptInterface fun setTheme(mode: String) {
             Reminders.prefs(ctx).edit().putString("theme", mode).apply()
             runOnUiThread { applyChrome() }

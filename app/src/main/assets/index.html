@@ -363,6 +363,123 @@ header .ib.on{background:var(--ink);color:var(--bg)}
 .srow select{height:40px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 10px;font-size:14px}
 
 [data-theme=dark] .sheet{background:rgb(0 0 0/.6)}
+/* ===== Tampilan v2: terang, lapang, modern ===== */
+:root{--bg:#f3f6f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e6eaf0;--soft:#f1f4f8;--em:#12b76a;--emi:#067a4b;--emb:#079455;--red:#e5484d;--redsoft:#fef2f2;--amb:#b45309;--ambsoft:#fff7e6;--lime:#d9f99d;--ind:#6366f1;--sky:#0ea5e9;--vio:#8b5cf6;--sh:0 1px 2px rgb(16 24 40/.04),0 8px 24px -12px rgb(16 24 40/.14);--sh2:0 12px 32px -12px rgb(16 24 40/.28);--r:24px}
+:root[data-theme=dark]{--bg:#0a0f14;--card:#121a22;--ink:#e8eef5;--mut:#93a1b3;--line:#1e2935;--soft:#18222d;--emi:#34d399;--emb:#10b981;--red:#ff6b70;--redsoft:#2a1416;--amb:#f5b83d;--ambsoft:#2a2110;--sh:0 1px 0 rgb(255 255 255/.03);--sh2:0 12px 32px -12px rgb(0 0 0/.6)}
+html{background:var(--bg)}
+body{background:transparent;font-feature-settings:"ss01","cv11"}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:340px;z-index:-1;pointer-events:none;background:radial-gradient(90% 80% at 100% 0%,rgb(18 183 106/.14),transparent 70%),radial-gradient(70% 70% at 0% 0%,rgb(99 102 241/.08),transparent 70%)}
+:root[data-theme=dark] body::before{background:radial-gradient(90% 80% at 100% 0%,rgb(18 183 106/.12),transparent 70%)}
+header.top{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);padding-bottom:10px}
+header.top.sc{box-shadow:0 1px 0 color-mix(in srgb,var(--line) 80%,transparent)}
+.hello b{font-size:22px;letter-spacing:-.025em}
+.hello span{font-size:13px;font-weight:600}
+.ib{width:42px;height:42px;min-width:42px;padding:0;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sh);color:var(--ink)}
+header .ib.on{background:var(--ink);color:var(--bg)}
+h1{font-size:clamp(28px,5vw,34px);letter-spacing:-.035em;margin:6px 0 14px}
+h2{font-size:17.5px;letter-spacing:-.02em}
+.card{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:var(--r);box-shadow:var(--sh)}
+:root[data-theme=dark] .card{border-color:var(--line)}
+main>section+section,main>.card+.card,main>section+.card,main>.card+section{margin-top:14px}
+
+/* kartu utama: gradasi hijau-toska cerah */
+.hero{background:linear-gradient(135deg,#10b981 0%,#0d9488 55%,#0e7490 100%);color:#fff;box-shadow:0 18px 36px -18px rgb(13 148 136/.65)}
+.hero::after{right:-70px;top:-90px;width:260px;height:260px;border:40px solid rgb(255 255 255/.09)}
+.hero::before{content:"";position:absolute;left:-40px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:rgb(255 255 255/.06)}
+.hero .lbl,.hstats p{color:rgb(255 255 255/.82)}
+.hstats div{background:rgb(255 255 255/.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.delta{background:rgb(255 255 255/.2);color:#fff}
+.delta.down{background:rgb(255 255 255/.2);color:#ffe4e6}
+.eye{background:rgb(255 255 255/.18);color:#fff}
+:root[data-theme=dark] .hero{background:linear-gradient(135deg,#065f46 0%,#115e59 55%,#164e63 100%)}
+
+/* navigasi bawah mengambang */
+nav.tabs{background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:28px;box-shadow:var(--sh2);padding:6px}
+nav.tabs a{border-radius:20px;font-size:11px;padding:7px 2px;gap:2px}
+nav.tabs a.on{background:color-mix(in srgb,var(--em) 12%,transparent);color:var(--emi)}
+nav.tabs a.on svg{color:var(--emi)}
+nav.tabs .plus{width:56px;height:56px;border-radius:50%;background:linear-gradient(140deg,#16c784,#0d9488);color:#fff;box-shadow:0 10px 22px -8px rgb(13 148 136/.75),inset 0 1px 0 rgb(255 255 255/.35);margin-top:-18px;border:4px solid var(--bg)}
+
+/* segmen & chip bergaya pil */
+.seg2{background:color-mix(in srgb,var(--ink) 6%,transparent);border:0;border-radius:16px;padding:4px}
+.seg2 button{border-radius:12px;height:38px;color:var(--mut)}
+.seg2 button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgb(16 24 40/.08),0 2px 8px -2px rgb(16 24 40/.12)}
+:root[data-theme=dark] .seg2{background:var(--soft)}
+:root[data-theme=dark] .seg2 button.on{background:#243140}
+.seg,.tseg{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.chip{border:1px solid var(--line);background:var(--card);box-shadow:none}
+.chip.on{background:color-mix(in srgb,var(--em) 13%,var(--card));color:var(--emi);border-color:color-mix(in srgb,var(--em) 55%,transparent)}
+
+/* tombol */
+.btn{border-radius:14px}
+.btn.em{background:linear-gradient(140deg,#12b76a,#079455);color:#fff;box-shadow:0 6px 14px -8px rgb(7 148 85/.8)}
+.btn.ghost{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+:root[data-theme=dark] .btn.ghost{background:var(--soft)}
+.btn.sm{border-radius:12px}
+
+/* aksi cepat & ubin berwarna */
+.qa button{border:0;box-shadow:var(--sh);border-radius:20px}
+.qa i,.tiles i{background:color-mix(in srgb,var(--c,var(--em)) 14%,transparent);color:var(--c,var(--em))}
+.qa button:nth-child(1) i,.tiles button:nth-child(1) i{--c:#079455}
+.qa button:nth-child(2) i,.tiles button:nth-child(2) i{--c:#0d9488}
+.qa button:nth-child(3) i,.tiles button:nth-child(3) i{--c:#6366f1}
+.qa button:nth-child(4) i,.tiles button:nth-child(4) i{--c:#d97706}
+.qa button:first-child i{background:linear-gradient(140deg,#12b76a,#079455);color:#fff}
+.tiles button{background:var(--card);border:1px solid var(--line)}
+
+/* kartu wawasan, daftar, kalender */
+.icard{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:22px}
+.icard .ih i{background:color-mix(in srgb,var(--em) 13%,transparent)}
+.li{border-radius:16px}
+.hm button{background:var(--soft);border-radius:12px}
+.hm button.today{outline-color:var(--em)}
+.dy.on b{background:linear-gradient(140deg,#12b76a,#079455);color:#fff}
+.dy.td b{color:var(--emi)}
+.next{background:linear-gradient(135deg,color-mix(in srgb,var(--em) 14%,var(--card)),color-mix(in srgb,var(--sky) 12%,var(--card)));color:var(--ink);border:1px solid color-mix(in srgb,var(--em) 25%,transparent)}
+.next span{color:var(--emi)}
+:root[data-theme=dark] .next span{color:var(--emi)}
+.pill{background:var(--soft);border-radius:16px}
+.empty{border:0;background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:20px}
+.bar{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.bar i{background:linear-gradient(90deg,#12b76a,#0d9488)}
+.tag{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+
+/* formulir & lembar bawah */
+.f input,.f select,.f textarea,.search,.money{background:var(--card);border:1.5px solid var(--line)}
+.f input:focus,.f select:focus,.f textarea:focus,.search:focus{outline:0;border-color:var(--em);box-shadow:0 0 0 4px color-mix(in srgb,var(--em) 16%,transparent)}
+.quick{background:var(--card);border:1.5px solid color-mix(in srgb,var(--em) 40%,var(--line));box-shadow:0 0 0 4px color-mix(in srgb,var(--em) 8%,transparent)}
+.sheet{background:rgb(15 23 42/.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet-card{border-radius:30px 30px 0 0;box-shadow:0 -10px 40px -20px rgb(16 24 40/.4)}
+.toast{border-radius:16px;box-shadow:var(--sh2)}
+.toast button{color:#6ee7b7}
+
+/* judul halaman + bantuan */
+.pgh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pgh h1{margin-right:auto}
+.hlp{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--card);box-shadow:var(--sh);font-size:12.5px;font-weight:700;color:var(--mut)}
+.hlp svg{width:15px;height:15px;color:var(--emi)}
+.tipb{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;border-radius:20px;padding:12px 14px;margin:0 0 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--em) 12%,var(--card)),color-mix(in srgb,var(--ind) 10%,var(--card)));border:1px solid color-mix(in srgb,var(--em) 22%,transparent)}
+.tipb i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--card);color:var(--emi);box-shadow:var(--sh)}
+.tipb i svg{width:18px;height:18px}
+.tipb b{display:block;font-size:14.5px}.tipb p{margin:2px 0 8px;font-size:13.5px;color:var(--mut)}
+.tipb .acts{padding:0}
+.gd{border:1px solid var(--line);border-radius:18px;margin-bottom:10px;background:var(--card);overflow:hidden}
+.gd summary{list-style:none;display:grid;grid-template-columns:38px minmax(0,1fr) 16px;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+.gd summary::-webkit-details-marker{display:none}
+.gd summary i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.gd summary i svg{width:19px;height:19px}
+.gd summary b{display:block;font-size:15px}.gd summary small{display:block;font-size:12.5px;color:var(--mut);font-weight:500}
+.gd summary::after{content:"›";font-size:20px;color:var(--mut);transition:transform .2s}
+.gd[open] summary::after{transform:rotate(90deg)}
+.gd .gb{padding:0 14px 14px 14px}
+.gsteps{margin:0;padding-left:20px;font-size:14px;line-height:1.5}
+.gsteps li{margin:6px 0}
+.gsteps b{font-weight:700}
+.gex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips>.chip,.chips>button{flex:none}
+main a:not(.btn):not(.hlp){color:var(--emi);font-weight:700}
+.hm button{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.gex button{border:1px dashed color-mix(in srgb,var(--em) 60%,var(--line));background:color-mix(in srgb,var(--em) 7%,var(--card));color:var(--emi);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700;text-align:left}
 </style>
 </head>
 <body>
@@ -683,7 +800,7 @@ function vToday(){const td=today(),ev=eventsOn(td),tk=tasksDue(td),od=overdue(),
  ${done?`<p class="sm mut" style="margin:0">Tidak ada jadwal atau tugas hari ini. <a href="#" data-a="new-any">Tambah</a></p>`:''}
  <div class="tmrw"><span>${fr.length?`Luang ${fromMin(fr[0][0])}–${fromMin(fr[0][1])}`:'Tidak ada waktu luang panjang'}</span><span>Besok: ${tmTxt}</span></div></section>`}
 function dayTitle(ds){const td=today(),p=ds===td?'Hari ini':ds===addDays(td,1)?'Besok':ds===addDays(td,-1)?'Kemarin':'';return p?p+' · '+dLong(ds).split(', ')[1]:dLong(ds)}
-function vAgenda(){const seg=`<div class="seg2">${[['rencana','Rencana'],['jadwal','Jadwal'],['tugas','Tugas'],['proyek','Proyek']].map(([k,l])=>`<button class="${agSub===k?'on':''}" data-a="ag-${k}">${l}${k==='tugas'&&overdue().length?` <span class="tag p">${overdue().length}</span>`:''}</button>`).join('')}</div>`;return`<h1>Agenda</h1>${seg}${agSub==='tugas'?vTasks():agSub==='proyek'?vProjects():agSub==='rencana'?vPlanner():vSchedule()}`}
+function vAgenda(){const seg=`<div class="seg2">${[['rencana','Rencana'],['jadwal','Jadwal'],['tugas','Tugas'],['proyek','Proyek']].map(([k,l])=>`<button class="${agSub===k?'on':''}" data-a="ag-${k}">${l}${k==='tugas'&&overdue().length?` <span class="tag p">${overdue().length}</span>`:''}</button>`).join('')}</div>`;return`${pgTitle('Agenda','agenda')}${vTip('agenda')}${seg}${agSub==='tugas'?vTasks():agSub==='proyek'?vProjects():agSub==='rencana'?vPlanner():vSchedule()}`}
 function vSchedule(){const ws=weekStart(agDay),td=today();
  const strip=[...Array(7)].map((_,i)=>{const ds=addDays(ws,i),n=eventsOn(ds).length+tasksDue(ds).length;return`<button class="dy ${ds===agDay?'on':''} ${ds===td?'td':''}" data-a="ag-day" data-d="${ds}" aria-label="${dLong(ds)}"><span>${WDS[dowOf(ds)]}</span><b>${+ds.slice(8)}</b><i>${n?'•'.repeat(Math.min(3,n)):''}</i></button>`}).join('');
  const ev=eventsOn(agDay),bad=conflicts(ev),tk=tasksDue(agDay),cost=ev.reduce((s,x)=>s+N(x.cost),0),fr=agDay>=td?freeSlots(agDay):[];
@@ -926,7 +1043,7 @@ function capCard(c){const k=c.kind||'info',K=CAPK[k]||CAPK.info,p=parseLife(Stri
  <div class="acts"><button class="btn em sm" data-a="cap-do" data-${ref}="${rid}">${prim}</button>${k==='tagihan'?`<button class="btn ghost sm" data-a="cap-paid" data-${ref}="${rid}">Sudah dibayar</button>`:''}<button class="btn ghost sm" data-a="cap-no" data-${ref}="${rid}">Abaikan</button></div></div>`}
 function vInboxTab(){const caps=capNew(),sug=chatSuggest(),pend=pendingAll();
  const seg=`<div class="seg2">${[['tangkap','Tangkapan',caps.length+sug.length,'g'],['chat','Chat',pend.length,'p'],['catatan','Catatan',0,'']].map(([k,l,n,c])=>`<button class="${inbSub===k?'on':''}" data-a="ib-${k}">${l}${n?` <span class="tag ${c}">${n}</span>`:''}</button>`).join('')}</div>`;
- return`<h1>Inbox</h1>${seg}${inbSub==='chat'?vChats(pend):inbSub==='catatan'?vNotes():vCaptures(caps,sug)}`}
+ return`${pgTitle('Inbox','inbox')}${vTip('inbox')}${seg}${inbSub==='chat'?vChats(pend):inbSub==='catatan'?vNotes():vCaptures(caps,sug)}`}
 function vCaptures(caps,sug){return`<section class="card"><div class="quick" style="margin:0">${svg(IC_.spark)}<input id="cap_in" placeholder="Tangkap apa saja, putuskan nanti" autocomplete="off" enterkeyhint="done" aria-label="Tangkap cepat">${micBtn('cap_in')}</div><p class="qhint" style="margin:6px 2px 0">Tekan Enter. Jenisnya ditebak otomatis. Dari aplikasi lain, pakai menu <b>Bagikan → Hidupku</b> untuk teks, screenshot, PDF, atau ekspor chat WhatsApp.</p></section>
  ${caps.length?`<section class="card" style="margin-top:14px"><div class="hd"><h2>Tangkapan baru</h2><span class="tag">${caps.length}</span></div>${caps.slice(0,30).map(capCard).join('')}</section>`:''}
  ${sug.length?`<section class="card" style="margin-top:14px"><div class="hd"><h2>Saran dari chat</h2><span class="tag">${sug.length}</span></div><p class="xs mut" style="margin:-4px 0 4px">Pesan yang menyebut jadwal, tugas, atau uang. Belum ada yang disimpan sampai kamu memilih.</p>${sug.slice(0,15).map(capCard).join('')}</section>`:''}
@@ -1208,7 +1325,7 @@ function vMemory(){const ans=memQ?memAnswer(memQ):null,res=memQ?memSearch(memQ):
 
 /* ---- halaman Diri ---- */
 function vLife(){if(lifeSub==='refleksi'||lifeSub==='ingatan')loadUsage();const seg=`<div class="seg2">${[['refleksi','Refleksi'],['kesehatan','Kesehatan'],['kebiasaan','Kebiasaan'],['orang','Orang'],['ingatan','Ingatan']].map(([k,l])=>`<button class="${lifeSub===k?'on':''}" data-a="lf-${k}">${l}</button>`).join('')}</div>`;
- return`<h1>Diri</h1>${seg}${lifeSub==='kesehatan'?vHealth():lifeSub==='kebiasaan'?vHabits():lifeSub==='orang'?vPeople():lifeSub==='ingatan'?vMemory():vReflect()}`}
+ return`${pgTitle('Diri','diri')}${vTip('diri')}${seg}${lifeSub==='kesehatan'?vHealth():lifeSub==='kebiasaan'?vHabits():lifeSub==='orang'?vPeople():lifeSub==='ingatan'?vMemory():vReflect()}`}
 
 
 /* ---- mode fokus ---- */
@@ -1232,13 +1349,74 @@ function promiseTask(text,chat){const s=String(text),m=s.match(PROMRE);if(!m)ret
  return{k:'td',title:capF((verb+' '+rest).trim())+(chat?' – '+chat:''),due,time,prio:2,rep:'none',rdate:'',done:false,subs:[],note:chat?'Janji ke '+chat:''}}
 
 
+/* ================= panduan cara pakai ================= */
+const IC4={help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',plus:'M12 5v14M5 12h14',cal:'M4 6h16v15H4zM4 10h16M9 3v4M15 3v4',inbox:'M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z',wallet:'M3 7h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3zM3 7l12-4v4M17 13h.01',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'};
+const GUIDE=[
+ {k:'mulai',c:'#079455',ic:IC4.help,t:'Mulai dalam 3 menit',d:'Langkah pertama supaya semua fitur bekerja',s:[
+  'Buka <b>Beranda</b> → kartu <b>Siapkan aplikasi</b> → <b>Tambah dompet & saldo awal</b>: tunai, rekening, e-wallet, beserta saldonya hari ini.',
+  'Masih di kartu itu, isi <b>perkiraan pemasukan bulanan</b>. Kalau gaji atau uang bulanan masuk bukan tanggal 1, atur <b>tanggal gajian</b> lewat kartu jatah → <b>Atur</b>.',
+  'Izinkan <b>akses notifikasi</b> supaya transaksi bank/e-wallet tercatat sendiri, lalu izinkan <b>notifikasi</b> dan <b>berjalan di latar belakang</b>.',
+  'Buka <b>Pengaturan</b> (ikon gerigi) → <b>Data</b> → <b>Pilih folder cadangan</b> agar datamu dicadangkan otomatis setiap hari.']},
+ {k:'tambah',c:'#0d9488',ic:IC4.plus,t:'Tombol + : catat apa saja',d:'Ketik atau ucapkan seperti chat biasa',s:[
+  'Ketuk tombol <b>+</b> di tengah bawah, lalu ketik (atau ketuk ikon mic) satu kalimat. Hidupku menebak sendiri apakah itu transaksi, acara, atau tugas.',
+  'Cek pratinjaunya, lalu <b>Simpan</b>. Kalau tebakannya kurang pas, ketuk <b>Ubah detail</b>. Belum mau memutuskan? Ketuk <b>Tangkap dulu</b> untuk menyimpannya di Inbox.',
+  'Tanggal dan jam dipahami dari kalimat: <i>besok, lusa, jumat depan, 3 hari lagi, akhir bulan, jam setengah 8 malam, tiap selasa dan kamis</i>. Angka bisa ditulis <i>25rb, 1,5jt, lima puluh ribu</i>.'],
+  ex:['makan siang 25rb','gaji 4,5jt kemarin','rapat ESAP besok jam 9','kumpulkan laporan jumat penting','kuliah tiap selasa dan kamis jam 8 pagi','bayar kos awal bulan depan 800rb']},
+ {k:'beranda',c:'#16a34a',ic:IC4.home,t:'Beranda',d:'Ringkasan hari ini dalam satu layar',s:[
+  '<b>Hari ini</b> dan <b>Fokus hari ini</b>: acara dan tugas terpenting, diurutkan menurut tenggat dan prioritas. Ketuk lingkaran untuk menandai selesai.',
+  '<b>Aman belanja hari ini</b>: batas belanja harian yang tidak mengganggu tagihan dan tabungan. Ada juga surplus/defisit minggu dan bulan ini.',
+  '<b>Inbox</b>: chat yang perlu dibalas, saran dari chat, dan tangkapan yang belum diproses.',
+  '<b>Wawasan pintar</b>: geser ke samping untuk melihat peringatan anggaran, pengeluaran tidak biasa, dan prediksi target.']},
+ {k:'agenda',c:'#6366f1',ic:IC4.cal,t:'Agenda: rencana, jadwal, tugas, proyek',d:'Atur waktumu dan biarkan Hidupku menyusunnya',s:[
+  '<b>Rencana</b> menaruh tugasmu di waktu luang otomatis. Tugas berat masuk jam paling fokusmu, tugas kecil digabung. Ketuk <b>Pasang pengingat sesuai rencana</b> kalau sudah cocok.',
+  'Ketuk <b>▶</b> di sebuah tugas untuk <b>mode fokus</b>. Timer berjalan di notifikasi, dan menit kerjanya dipakai untuk memperkirakan durasi tugas serupa.',
+  '<b>Jadwal</b> menampilkan acaramu, termasuk Google Calendar kalau dihubungkan. Acara yang bentrok diberi tanda.',
+  '<b>Tugas</b>: ketik cepat di kotak atas. Tugas terlambat bisa disusun ulang sekali ketuk.',
+  '<b>Proyek</b>: pilih templat (Skripsi, Kerja praktik, Umroh, Acara). Langkah dan tenggatnya dibuat otomatis, bisa dihubungkan ke target tabungan.']},
+ {k:'inbox',c:'#0ea5e9',ic:IC4.inbox,t:'Inbox: tangkapan & ringkasan chat',d:'Semua yang masuk dikumpulkan di satu tempat',s:[
+  '<b>Tangkapan</b>: semua yang kamu ketik, ucapkan, atau bagikan dari aplikasi lain (<b>Bagikan → Hidupku</b> dari screenshot, PDF, teks). Pilih jadikan tugas, jadwal, pengingat bayar, atau simpan.',
+  'Salah tebak jenisnya? Ketuk jenis yang benar. Hidupku belajar dari koreksimu.',
+  '<b>Chat</b>: aktifkan ringkasan chat, lalu isi <b>nama panggilanmu</b> di Pengaturan. Kamu akan melihat inti obrolan per chat dan daftar <b>perlu dibalas</b>.',
+  '<b>Draft balasan</b> hanya untuk chat yang kamu aktifkan. Pilih draft, ubah seperlunya, lalu <b>Salin & buka chat</b>. Tidak ada yang terkirim otomatis.',
+  'Ringkas riwayat lengkap: di WhatsApp buka chat → ⋮ → Lainnya → <b>Ekspor chat</b> → Tanpa media → Hidupku.']},
+ {k:'uang',c:'#d97706',ic:IC4.wallet,t:'Uang: transaksi, anggaran, target',d:'Catat, batasi, dan kejar target',s:[
+  '<b>Transaksi</b>: kalender pengeluaran (ketuk tanggal untuk menyaring), pencarian, dan daftar semua catatan. Ketuk transaksi untuk mengubah.',
+  '<b>Anggaran</b>: batas per kategori setiap bulan. Kamu diberi tahu saat pemakaian mencapai 80% dan 100%.',
+  '<b>Target</b>: tabungan untuk tujuan (umroh, dana darurat). Catat setoran lewat <b>Tambah setoran</b> supaya perkiraan tanggal tercapainya akurat.',
+  '<b>Utang</b>: utang, piutang, dan tagihan rutin. <b>Investasi</b>: profil risiko, simulasi, dan zakat. <b>Tantangan</b>: tantangan menabung 52 minggu.',
+  'Dari notifikasi bank/e-wallet, transaksi muncul di Beranda untuk <b>Simpan</b> atau <b>Abaikan</b>. Kalau mirip catatan manualmu, ada tanda "mungkin sudah dicatat".']},
+ {k:'diri',c:'#8b5cf6',ic:IC4.user,t:'Diri: refleksi, kesehatan, ingatan',d:'Ikon orang di kanan atas',s:[
+  '<b>Refleksi</b>: rangkuman mingguan. Isinya tugas tepat waktu, uang sesuai prioritas, penyebab tugas sering tertunda, dan pola tidur, belanja, dan produktivitas.',
+  '<b>Kesehatan</b>: hubungkan Samsung Health lewat Health Connect. Di Samsung Health: Pengaturan → Health Connect → izinkan. Datanya hanya dibaca.',
+  '<b>Kebiasaan</b>: langkah, tidur, olahraga, dan minum terisi otomatis. Kebiasaan lain dicentang manual.',
+  '<b>Orang</b>: simpan ulang tahun dan catatan penting. Pengingat ulang tahun dibuat otomatis.',
+  '<b>Ingatan</b> (juga lewat ikon kaca pembesar): tanya datamu sendiri, misalnya "berapa pengeluaran makan bulan ini?" atau "kapan rapat berikutnya?". Catat juga keputusan penting beserta alasannya.']},
+ {k:'otomatis',c:'#e5484d',ic:IC4.bell,t:'Otomatis & notifikasi',d:'Apa yang berjalan sendiri di latar belakang',s:[
+  '<b>Pagi</b>: briefing berisi acara, tugas fokus, tagihan, chat yang perlu dibalas, dan tidur semalam. <b>Malam</b>: rencana besok dan pertanyaan progres tugas yang tertunda.',
+  'Notifikasi tugas punya tombol <b>Selesai</b>, <b>Besok</b>, dan <b>Tunda</b>. Transaksi yang terdeteksi punya tombol <b>Simpan</b> dan <b>Abaikan</b>.',
+  'Setiap Minggu malam ada notifikasi <b>Refleksi minggu ini</b>.',
+  'Kalau pengingat sering telat, pastikan <b>Pengaturan → Berjalan di latar belakang</b> sudah diizinkan. Di Samsung, pastikan juga Hidupku tidak masuk daftar "aplikasi tidur".',
+  'WhatsApp di <b>Folder Aman</b>: jalankan <b>Tes WhatsApp</b> di Pengaturan. Kalau isi pesan tersembunyi, buka Folder Aman → Pengaturan → Notifikasi, lalu tampilkan isinya.']},
+ {k:'data',c:'#475569',ic:IC4.shield,t:'Privasi, cadangan & pindah HP',d:'Semua data hanya di HP ini',s:[
+  'Hidupku tidak punya izin internet. Data keuangan, chat, dan kesehatan diproses dan disimpan di HP ini saja.',
+  '<b>Cadangan otomatis</b> (Pengaturan → Data) menyimpan 7 salinan terbaru di folder pilihanmu. Pilih folder yang disinkron ke Google Drive supaya aman kalau HP hilang.',
+  'Pindah HP: pasang Hidupku di HP baru → Pengaturan → <b>Pulihkan dari cadangan</b> → pilih berkas <i>Hidupku-cadangan-…json</i>.',
+  'Kunci sidik jari bisa diaktifkan di Pengaturan → Keamanan. Tampilan juga tersembunyi di daftar aplikasi terbaru.']},
+];
+const TIPS={beranda:['Selamat datang di tampilan baru','Ketuk + untuk mencatat apa saja. Tugas, jadwal, dan jatah belanja hari ini ada di sini.','mulai'],agenda:['Rencana disusun otomatis','Tugasmu ditaruh di waktu luang. Ketuk ▶ untuk mode fokus.','agenda'],inbox:['Satu pintu untuk semua yang masuk','Bagikan screenshot, PDF, atau teks ke Hidupku dari aplikasi mana pun.','inbox'],uang:['Semua soal uang ada di sini','Geser menu di atas: Transaksi, Anggaran, Target, Utang, Investasi.','uang'],diri:['Kenali polamu sendiri','Refleksi mingguan, kesehatan dari Samsung Health, dan ingatan yang bisa ditanya.','diri']};
+function guideSheet(focus){openInfo('Cara pakai Hidupku',`<p class="sm mut" style="margin:0 0 12px">Ketuk topik untuk melihat langkahnya. Contoh kalimat bisa langsung dicoba.</p>${GUIDE.map(g=>`<details class="gd" ${g.k===focus?'open':''} style="--c:${g.c}"><summary><i>${svg(g.ic)}</i><span><b>${g.t}</b><small>${g.d}</small></span></summary><div class="gb"><ol class="gsteps">${g.s.map(x=>`<li>${x}</li>`).join('')}</ol>${g.ex?`<div class="gex">${g.ex.map(x=>`<button type="button" data-a="gd-try" data-q="${esc(x)}">Coba: ${esc(x)}</button>`).join('')}</div>`:''}</div></details>`).join('')}<p class="note">Panduan ini selalu ada di Pengaturan → Cara pakai, atau tombol <b>Cara pakai</b> di setiap halaman.</p>`);
+ if(focus)setTimeout(()=>{const el=document.querySelector('.gd[open]');el&&el.scrollIntoView({block:'start'})},60)}
+function pgTitle(t,k){return`<div class="pgh"><h1>${t}</h1><button class="hlp" data-a="guide" data-k="${k}">${svg(IC4.help)}Cara pakai</button></div>`}
+function vTip(k){const T=TIPS[k];if(!T||(settings().tipsSeen||[]).includes(k))return'';return`<div class="tipb"><i>${svg(IC_.spark)}</i><div><b>${T[0]}</b><p>${T[1]}</p><div class="acts"><button class="btn em sm" data-a="guide" data-k="${T[2]}">Lihat cara pakai</button><button class="btn ghost sm" data-a="tip-ok" data-k="${k}">Mengerti</button></div></div></div>`}
+
+
 /* ================= render ================= */
 let lastTab=null;
 const obs=window.ResizeObserver?new ResizeObserver(()=>{drawCum();drawSpark()}):null;
 function render(){
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
   const h=new Date().getHours();$('#greet').textContent=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
-  $('#stat').textContent=AN?'Data tersimpan di HP ini':'Mode browser: data di browser ini';
+  $('#stat').textContent=dLong(today());
   const m=$('#main'),y=scrollY;
   m.innerHTML=({beranda:vHome,agenda:vAgenda,inbox:vInboxTab,uang:vPlan,diri:vLife}[tab]||vHome)();$('#lifeBtn')?.classList.toggle('on',tab==='diri');
   if(sheetRefresh&&!$('#sheet').hidden&&!$('#sheet').classList.contains('closing')){const c=$('.sheet-card'),sy=c.scrollTop;try{sheetRefresh()}catch(e){}c.scrollTop=sy}
@@ -1266,7 +1444,7 @@ function vSafe(){const s=safe(),f=forecastMonth(),endM=s.inc-f.est;
   <p class="note">Jatah = pemasukan ${sfmt(s.inc)} − tagihan & cicilan ${sfmt(s.fix)} − target menabung ${sfmt(s.sv)}, dibagi rata per hari.${s.pF?` Sudah disisihkan ${sfmt(s.pF)} untuk rencana acara bulan ini.`:''}${s.pT?` Jatah hari ini sudah termasuk ${sfmt(s.pT)} untuk acara hari ini.`:''} Surplus/defisit dibandingkan dengan jatah sampai hari ini.</p></section>`}
 function vInbox(){if(!inboxCache.length)return'';return`<section class="card"><div class="hd"><h2>Terdeteksi dari notifikasi (${inboxCache.length})</h2>${inboxCache.length>1?'<button class="btn em sm" data-a="inb-all">Simpan semua</button>':''}</div>${inboxCache.slice(0,6).map(x=>{const t=inboxToTx(x);return`<div class="inb">${ci(t.cat,t.type,1)}<div><b class="sm">${esc(t.note)}</b><p class="xs mut" style="margin:0">${esc(x.app||'')} · ${esc(t.type==='tr'?'Transfer':t.cat)} · ${dLabel(t.date)}</p>${x.maybe?`<p class="xs" style="margin:4px 0 0;color:var(--amb)">Mungkin sudah kamu catat: "${esc(x.maybe)}". Abaikan kalau sama.</p>`:''}</div><b class="num ${t.type==='in'?'pos':''}">${t.type==='in'?'+':t.type==='tr'?'':'−'}${fmt(t.amt)}</b><div class="acts"><button class="btn em sm" data-a="inb-ok" data-id="${esc(x.id)}">Simpan</button><button class="btn ghost sm" data-a="inb-edit" data-id="${esc(x.id)}">Ubah</button><button class="btn ghost sm" data-a="inb-no" data-id="${esc(x.id)}">Abaikan</button></div></div>`}).join('')}</section>`}
 function vHome(){
-  if(!all('w').length&&!all('t').length&&!all('g').length&&!all('ev').length&&!all('td').length)return`<h1>Atur uang dan waktumu</h1><div class="welcome"><div class="hero"><p class="lbl">Mulai dalam tiga langkah</p><ol><li>Tambahkan dompet: tunai, rekening, e-wallet, dan saldonya hari ini.</li><li>Catat transaksi. Cukup ketik "makan siang 35rb gopay", kategori ditebak otomatis. Atau aktifkan catat otomatis dari notifikasi bank di pengaturan.</li><li>Isi pemasukan bulanan agar aplikasi menghitung jatah aman belanja harian.</li><li>Tambahkan jadwal dan tugas dengan tombol +, misalnya "rapat besok jam 9".</li></ol><button class="btn em" data-a="add-w">Tambah dompet pertama</button></div><div class="card"><h2>Pindah dari versi web?</h2><p class="sm mut">Unduh cadangan JSON dari versi web, lalu pulihkan di sini. Atau coba dulu dengan data contoh.</p><div class="acts"><button class="btn" data-a="restore">Pulihkan cadangan</button><button class="btn ghost" data-a="demo">Data contoh</button></div></div></div>`;
+  if(!all('w').length&&!all('t').length&&!all('g').length&&!all('ev').length&&!all('td').length)return`<h1>Atur uang dan waktumu</h1><div class="welcome"><div class="hero"><p class="lbl">Mulai dalam tiga langkah</p><ol><li>Tambahkan dompet: tunai, rekening, e-wallet, dan saldonya hari ini.</li><li>Catat transaksi. Cukup ketik "makan siang 35rb gopay", kategori ditebak otomatis. Atau aktifkan catat otomatis dari notifikasi bank di pengaturan.</li><li>Isi pemasukan bulanan agar aplikasi menghitung jatah aman belanja harian.</li><li>Tambahkan jadwal dan tugas dengan tombol +, misalnya "rapat besok jam 9".</li></ol><button class="btn em" data-a="add-w">Tambah dompet pertama</button></div><div class="card"><h2>Pindah dari versi web?</h2><p class="sm mut">Unduh cadangan JSON dari versi web, lalu pulihkan di sini. Atau coba dulu dengan data contoh.</p><div class="acts"><button class="btn" data-a="restore">Pulihkan cadangan</button><button class="btn ghost" data-a="guide" data-k="mulai">Cara pakai</button><button class="btn ghost" data-a="demo">Data contoh</button></div></div></div>`;
   const T=totals(),tk=ym(today()),ms=mSum(cur),isNow=cur===tk,flow=mSum(tk),dl=flow.i-flow.o,ins=insights();
   const sp=spentBy(cur),cats=Object.entries(sp).sort((a,b)=>b[1]-a[1]),tot=ms.o||1;let acc=0;const C=2*Math.PI*60;
   const top=cats.slice(0,5),rest=cats.slice(5).reduce((s,[,v])=>s+v,0);if(rest)top.push(['Lainnya',rest]);
@@ -1276,7 +1454,7 @@ function vHome(){
   const ae=avg3('o'),ai=avg3('i'),ef=ae?T.cash/ae:0,sr=flow.i?(flow.i-flow.o)/flow.i:0,inst=all('d').filter(d=>d.dir!=='piutang'&&debtLeft(d)>0).reduce((s,d)=>s+N(d.inst),0),dr=ai?inst/ai:0;
   const ring=(v,max,good,lbl,sub,txt,inv)=>{const p=Math.max(0,Math.min(1,v/max)),C2=2*Math.PI*34,ok=inv?v<=good:v>=good,col=ok?'var(--em)':inv?(v>good*1.33?'var(--red)':'var(--amb)'):(v<good/2?'var(--red)':'var(--amb)');return`<div><div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${p*C2} ${C2}"/></svg><b>${txt}</b></div><p>${lbl}</p><span>${sub}</span></div>`};
   return`<div class="grid"><div class="col">
-  ${vFocusBar()}${vSetup()}${vToday()}${vFocus()}${vBrief()}<section class="hero"><div class="row1"><p class="lbl">Kekayaan bersih</p><button class="eye" data-a="privacy" aria-label="${privacy?'Tampilkan':'Sembunyikan'} angka">${svg(privacy?IC_.eyeoff:IC_.eye)}</button></div>
+  ${vFocusBar()}${vTip('beranda')}${vSetup()}${vToday()}${vFocus()}${vBrief()}<section class="hero"><div class="row1"><p class="lbl">Kekayaan bersih</p><button class="eye" data-a="privacy" aria-label="${privacy?'Tampilkan':'Sembunyikan'} angka">${svg(privacy?IC_.eyeoff:IC_.eye)}</button></div>
    <div class="bignum">${fmt(T.nw)}</div><span class="delta ${dl<0?'down':''}">${dl>=0?'▲':'▼'} ${sfmt(Math.abs(dl))} arus kas ${MON[+tk.slice(5)-1]}</span>
    <div class="spark" id="spark"></div>
    <div class="hstats"><div><p>Kas</p><b>${sfmt(T.cash)}</b></div><div><p>Investasi</p><b>${sfmt(T.inv)}</b></div><div><p>Utang</p><b>${sfmt(T.ut)}</b></div></div></section>
@@ -1348,7 +1526,7 @@ function vTx(){const wn=Object.fromEntries(all('w').map(w=>[w.id,w.name]));let t
   <ul class="list">${html||`<div class="empty" style="margin-top:12px"><b>Belum ada transaksi${txDay?' di tanggal ini':' di '+ymLabel(cur)}</b>Ketuk tombol + untuk menambahkan.</div>`}</ul></section>`}
 
 function vPlan(){const seg=`<div class="seg2">${[['transaksi','Transaksi'],['anggaran','Anggaran'],['target','Target'],['utang','Utang'],['investasi','Investasi'],['tantangan','Tantangan']].map(([k,l])=>`<button class="${planSub===k?'on':''}" data-a="ps-${k}">${l}</button>`).join('')}</div>`;
-  return`<h1>Uang</h1>${seg}${planSub==='transaksi'?vTx().replace('<h1>Transaksi</h1>',''):planSub==='target'?vGoals():planSub==='utang'?vDebt():planSub==='tantangan'?vChallenge():planSub==='investasi'?vInv().replace('<h1>Investasi</h1>',''):vBudget()}`}
+  return`${pgTitle('Uang','uang')}${vTip('uang')}${seg}${planSub==='transaksi'?vTx().replace('<h1>Transaksi</h1>',''):planSub==='target'?vGoals():planSub==='utang'?vDebt():planSub==='tantangan'?vChallenge():planSub==='investasi'?vInv().replace('<h1>Investasi</h1>',''):vBudget()}`}
 function vBudget(){const sp=spentBy(cur),bs=all('b'),tb=bs.reduce((s,b)=>s+N(b.limit),0),ts=bs.reduce((s,b)=>s+(sp[b.cat]||0),0),isNow=cur===ym(today());
   const rows=bs.sort((a,b)=>(sp[b.cat]||0)/N(b.limit||1)-(sp[a.cat]||0)/N(a.limit||1)).map(b=>{const s=sp[b.cat]||0,p=N(b.limit)?s/N(b.limit):0,e=isNow?catForecast(b.cat):0,ep=N(b.limit)?e/N(b.limit):0;
    return`<div class="brow" data-e="${esc(b.id)}">${ci(b.cat,'out',1)}<b class="sm">${esc(b.cat)}</b><span class="num sm"><b>${sfmt(s)}</b> <span class="mut">/ ${sfmt(N(b.limit))}</span></span><div class="bar pred"><i class="${p>1?'over':p>=.8?'warn':''}" style="width:${Math.min(100,p*100)}%"></i>${isNow&&ep>p+.02?`<u style="left:${Math.min(99,ep*100)}%"></u>`:''}</div><span class="xs ${ep>1.05?'neg':'mut'}">${p>1?'Lewat '+fmt(s-N(b.limit)):'Sisa '+fmt(N(b.limit)-s)}${isNow&&e?` · prakiraan akhir bulan ${sfmt(e)}`:''}</span></div>`}).join('');
@@ -1502,7 +1680,7 @@ function settingsSheet(){const n=all('t').length,demo=[...items.values()].some(o
   <div class="acts"><button class="btn ghost sm" data-a="wa-test">Tes WhatsApp</button>${(st.chatMute||[]).length?`<button class="btn ghost sm" data-a="unmute">Tampilkan lagi ${st.chatMute.length} chat tersembunyi</button>`:''}</div>
   <h4>Keamanan</h4>${AN.canLock()?sw('pf_lock',!!p.lock,'Kunci dengan sidik jari / PIN HP'):'<p class="sm mut">Atur sidik jari atau PIN di pengaturan HP untuk bisa mengunci aplikasi.</p>'}`}
  else bg='<p class="sm mut">Pengingat, catat otomatis, scan struk, dan kunci tersedia di aplikasi Android.</p>';
- openInfo('Pengaturan',`<h4 style="margin-top:0">Tema</h4><div class="tseg">${[['auto','Ikuti HP'],['light','Terang'],['dark','Gelap']].map(([k,l])=>`<button class="${tm===k?'on':''}" data-a="theme" data-m="${k}">${l}</button>`).join('')}</div>
+ openInfo('Pengaturan',`<button class="btn em" data-a="guide" style="width:100%;margin-bottom:6px">Cara pakai Hidupku</button><h4>Tema</h4><div class="tseg">${[['auto','Ikuti HP'],['light','Terang'],['dark','Gelap']].map(([k,l])=>`<button class="${tm===k?'on':''}" data-a="theme" data-m="${k}">${l}</button>`).join('')}</div>
  ${bg}<h4>Data</h4>${AN&&AN.backupInfo?bkRow():''}<p class="sm mut" style="margin:0">${items.size} catatan, ${n} transaksi. ${AN?'Tersimpan di memori aplikasi di HP ini.':'Tersimpan di browser ini.'}</p>
  <div style="display:grid;gap:10px;margin:12px 0"><button class="btn" data-a="backup">Simpan cadangan (JSON)</button><button class="btn ghost" data-a="csv">Ekspor transaksi (CSV)</button><button class="btn ghost" data-a="restore">Pulihkan dari cadangan</button><button class="btn ghost" data-a="report">Laporan PDF bulan ini</button>${demo?'<button class="btn ghost" data-a="demo-clear">Hapus semua data contoh</button>':'<button class="btn ghost" data-a="demo">Isi data contoh</button>'}<button class="btn ghost" data-a="wipe" style="color:var(--red)">Hapus semua data</button></div>
  <p class="note">Buat cadangan rutin dan simpan di tempat lain (misalnya Google Drive), karena data ikut terhapus bila aplikasi di-uninstall. Semua fitur pintar berjalan offline di HP ini.</p>`)}
@@ -1543,6 +1721,9 @@ document.addEventListener('click',e=>{
   else if(act.startsWith('ps-')){planSub=act.slice(3);render()}
   else if(act==='hm'){txDay=txDay===a.dataset.d?null:a.dataset.d;render()}else if(act==='hm-clear'){txDay=null;render()}
   else if(act==='new-any')anySheet();
+  else if(act==='guide')guideSheet(a.dataset.k||'');
+  else if(act==='gd-try'){const q=a.dataset.q;closeSheet();setTimeout(()=>anySheet(q),260)}
+  else if(act==='tip-ok'){const st=settings();put({...st,tipsSeen:[...new Set([...(st.tipsSeen||[]),a.dataset.k])]})}
   else if(act==='fo-start'){const t=items.get(id);if(!t||!AN)return;closeSheet();AN.focusStart(t.id,t.title);hap('confirm');render();toast('Mode fokus dimulai. Timer ada di notifikasi.')}
   else if(act==='fo-done'||act==='fo-stop'){if(!AN)return;const m=AN.focusEnd(act==='fo-done');loadAll();render();toast(m?`${fmtDur(m)} dicatat${act==='fo-done'?', tugas selesai':''}`:'Sesi fokus berakhir')}
   else if(act==='bk-pick'){AN&&AN.pickBackupFolder()}
